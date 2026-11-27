@@ -14,8 +14,7 @@ function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNod
   return <span className={`badge badge-${tone}`}>{children}</span>;
 }
 
-function ActionStatus({ record }: { record?: Decision }) {
-  if (!record) return <Badge>Awaiting review</Badge>;
+function ActionStatus({ record }: { record: Decision }) {
   return <Badge tone={record.action === 'approve' ? 'green' : 'amber'}>{actions[record.action].status}</Badge>;
 }
 
@@ -26,12 +25,12 @@ function Help({ dialogRef }: { dialogRef: React.RefObject<HTMLDialogElement | nu
         <h2 id="help-title">How Brunch works</h2>
         <form method="dialog"><button className="button" autoFocus>Close</button></form>
       </div>
-      <p>You’re reviewing eight proposed changes to a fictional online shop. Choose three to act on. Each merge requires your explicit approval. After the third decision, the debrief reveals what each change would do.</p>
-      <h3>What puts a change first</h3>
+      <p>Choose three changes to review for a fictional shop. A change goes live when you approve it. After your third decision, see what each change would do.</p>
+      <h3>Why Brunch flags a change</h3>
       <ul>
         {Object.values(rules).map((rule) => <li key={rule.label}><strong>{rule.label}.</strong> {rule.explanation}</li>)}
       </ul>
-      <p>Flags point to evidence worth looking at. A test only covers the behavior it checks, and an unflagged change still needs review.</p>
+      <p>Flags point you to evidence. A passing test only tells you how the code behaved in the situation it tested.</p>
       <h3>Review terms</h3>
       <dl>
         <dt>Pull request (PR)</dt><dd>A proposed change for someone to review.</dd>
@@ -55,6 +54,7 @@ function Queue({
     return changes.map((change) => {
       const record = records.find((item) => item.caseId === change.id);
       const flag = flagsFor(change)[0];
+      const detail = record ? actions[record.action].status : flag ? rules[flag.rule].label : change.urgency ? 'Urgent · Customers can’t check out' : '';
       return (
         <li key={change.id}>
           <button
@@ -62,14 +62,8 @@ function Queue({
             aria-current={current === change.id ? 'true' : undefined}
             onClick={() => onChoose(change.id)}
           >
-            <span className="queue-id">#{change.id}</span>
-            <span className="queue-copy">
-              <strong>{change.title}</strong>
-              <small className={flag ? 'flag-text' : ''}>
-                {record ? actions[record.action].status : flag ? rules[flag.rule].label : change.urgency ? 'Urgent · Checkout is blocked' : 'No rule matched'}
-              </small>
-            </span>
-            <span className="queue-arrow" aria-hidden="true">›</span>
+            <strong>{change.title}</strong>
+            {detail && <small className={!record && (flag || change.urgency) ? 'flag-text' : undefined}>{detail}</small>}
           </button>
         </li>
       );
@@ -77,11 +71,11 @@ function Queue({
   }
 
   return (
-    <aside className="queue panel" aria-label="Pull request queue">
-      <div className="queue-heading"><h2>Pull requests</h2><span className="count">{queue.length}</span></div>
-      <div className="queue-group"><span className="group-dot amber-dot" />Flagged for attention</div>
+    <aside className="queue" aria-labelledby="queue-title">
+      <h2 id="queue-title" tabIndex={-1}>Pull requests</h2>
+      <h3 className="queue-group">Flagged for attention</h3>
       <ul>{rows(flagged)}</ul>
-      <div className="queue-group"><span className="group-dot" />Other changes</div>
+      <h3 className="queue-group">Other changes</h3>
       <ul>{rows(other)}</ul>
     </aside>
   );
@@ -129,18 +123,17 @@ function Review({
   }
 
   return (
-    <article className={`panel review view-${view}`} aria-labelledby="change-title">
+    <article className="panel review" aria-labelledby="change-title">
       <header className="review-top">
-        <div className="review-meta">
-          <span className="pr-meta"><strong>#{change.id}</strong><span aria-hidden="true">/</span> AI-authored</span>
+        <div className="case-heading">
+          <h2 id="change-title" tabIndex={-1}>{change.title}</h2>
           <ViewControl view={view} onView={onView} />
         </div>
-        <h2 id="change-title" tabIndex={-1}>{change.title}</h2>
         <p className="request">{change.request}</p>
-        <div className="review-status">
-          <ActionStatus record={record} />
-          {change.urgency && <Badge tone="amber">Urgent · Checkout blocked</Badge>}
-        </div>
+        {(record || change.urgency) && <div className="review-status">
+          {record && <ActionStatus record={record} />}
+          {change.urgency && record?.action !== 'approve' && <Badge tone="amber">Urgent · Checkout blocked</Badge>}
+        </div>}
       </header>
 
       <div className="review-body">
@@ -148,23 +141,35 @@ function Review({
           <section className="flag-list" aria-label="Review flags">
             {flags.map((flag) => (
               <div className="flag" key={`${flag.rule}-${flag.target}`}>
-                <span className="flag-icon" aria-hidden="true">!</span>
                 <div className="flag-copy"><strong>{rules[flag.rule].label}</strong><p>{rules[flag.rule].explanation}</p></div>
-                <button className="text-button" onClick={() => focusEvidence(flag.target)}>View evidence <span aria-hidden="true">↘</span></button>
+                <button className="text-button" onClick={() => focusEvidence(flag.target)}>View evidence <span aria-hidden="true">↓</span></button>
               </div>
             ))}
           </section>
-        ) : <p className="no-flag"><span className="group-dot" /> No rule matched. This change still needs review.</p>}
+        ) : <p className="no-flag">No rule matched</p>}
+
+        <section className="evidence-section" aria-labelledby="checks-title">
+          <h3 id="checks-title">Test results</h3>
+          <div className="check-list">
+            {change.checks.map((check) => (
+              <label key={check.id} className={`check-row${selected.includes(check.id) ? ' cited' : ''}${highlighted === check.id ? ' highlighted' : ''}`}
+                id={locked ? `evidence-${check.id}` : undefined} tabIndex={locked ? -1 : undefined}>
+                <input type="checkbox" id={locked ? undefined : `evidence-${check.id}`} checked={selected.includes(check.id)} disabled={locked}
+                  onChange={() => changeEvidence(check.id)} aria-label={`Cite ${check.title}`} />
+                <span><strong>{check.title}</strong>{(view === 'guided' || check.status === 'fail') && <small>{check.detail}</small>}</span>
+                <span className={`check-result check-${check.status}`}>{check.status === 'pass' ? 'Passed' : 'Failed'}</span>
+              </label>
+            ))}
+          </div>
+          {view === 'guided' && <p className="check-footnote">Passing tests only cover what was tested.</p>}
+        </section>
 
         <section className="evidence-section" aria-labelledby="diff-title">
-          <div className="section-title">
-            <h3 id="diff-title">Changed code <span className="subtle">(diff)</span></h3>
-            {!locked && <span className="citation-count">Select to cite</span>}
-          </div>
+          <h3 id="diff-title">What changed</h3>
           {view === 'guided' && <p className="section-description">{change.annotation}</p>}
           {change.files.map((file) => (
             <div className="diff" key={file.path}>
-              <div className="file-label"><span aria-hidden="true">〈 〉</span><code>{file.path}</code></div>
+              <div className="file-label"><code>{file.path}</code></div>
               {file.lines.map((line) => {
                 const item = evidence.find((entry) => entry.id === line.id);
                 return (
@@ -186,21 +191,6 @@ function Review({
           ))}
         </section>
 
-        <section className="evidence-section" aria-labelledby="checks-title">
-          <div className="section-title"><h3 id="checks-title">Automated checks</h3></div>
-          <div className="check-list">
-            {change.checks.map((check) => (
-              <label key={check.id} className={`check-row${selected.includes(check.id) ? ' cited' : ''}${highlighted === check.id ? ' highlighted' : ''}`}
-                id={locked ? `evidence-${check.id}` : undefined} tabIndex={locked ? -1 : undefined}>
-                <input type="checkbox" id={locked ? undefined : `evidence-${check.id}`} checked={selected.includes(check.id)} disabled={locked}
-                  onChange={() => changeEvidence(check.id)} aria-label={`Cite ${check.title}`} />
-                <span><strong>{check.title}</strong><small>{check.detail}</small></span>
-                <Badge tone={check.status === 'pass' ? 'green' : 'red'}>{check.status === 'pass' ? 'Passed' : 'Failed'}</Badge>
-              </label>
-            ))}
-          </div>
-          {view === 'guided' && <p className="check-footnote">A passing check only covers the behavior it tested.</p>}
-        </section>
       </div>
 
       {record ? (
@@ -214,11 +204,11 @@ function Review({
         <form className="decision-form" onSubmit={onSubmit}>
           <div className="section-title">
             <h3>Make a decision</h3>
-            <span className="citation-count" aria-live="polite">{selected.length} cited</span>
+            <span className="citation-count" aria-live="polite">{selected.length > 0 && `${selected.length} cited`}</span>
           </div>
-          {view === 'guided' && (
+          {view === 'guided' && flags.length > 0 && (
             <p className="section-description">
-              {flags.length > 0 ? 'To approve this flagged change, tick a code line or test result above, then explain your decision.' : 'Choose what should happen. Tick any code lines or check results you want to keep with the decision.'}
+              To approve, select a line or test above and explain what you checked.
             </p>
           )}
           <fieldset className="choices">
@@ -250,7 +240,7 @@ function Review({
           )}
           <div className="form-footer">
             <span className="form-error" role="alert">{error}</span>
-            <button type="submit" className="button primary">Record decision <span aria-hidden="true">→</span></button>
+            <button type="submit" className="button primary">Record decision</button>
           </div>
         </form>
       )}
@@ -279,13 +269,11 @@ function DecisionLog({
         return (
           <article className="panel log-card" key={record.caseId}>
             <header className="log-heading">
-              <div><span className="pr-meta">#{record.caseId} / {viewNames[record.view]} view</span><h2>{change.title}</h2></div>
+              <div><span className="pr-meta">#{record.caseId}</span><h2>{change.title}</h2></div>
               <ActionStatus record={record} />
             </header>
-            <p className="log-actor"><strong>{record.actor.name}</strong> · Human reviewer</p>
+            <p className="log-actor">Reviewed by <strong>{record.actor.name}</strong> in {viewNames[record.view].toLowerCase()} view</p>
             <dl className="record-fields">
-              <div><dt>Flags shown</dt><dd>{record.flags.length ? [...new Set(record.flags.map(({ rule }) => rules[rule].label))].join(' · ') : 'No rule matched'}</dd></div>
-              <div><dt>Checks shown</dt><dd>{record.checks.map((check) => `${check.title} (${check.status === 'pass' ? 'passed' : 'failed'})`).join(' · ')}</dd></div>
               <div>
                 <dt>Cited evidence</dt>
                 <dd>
@@ -300,6 +288,13 @@ function DecisionLog({
               {record.note && <div><dt>Reviewer note</dt><dd className="saved-note">{record.note}</dd></div>}
               {record.uncertainty && <div><dt>Uncertainty</dt><dd className="saved-note">{record.uncertainty}</dd></div>}
             </dl>
+            <details className="shown-evidence">
+              <summary>Flags and test results shown</summary>
+              <dl className="record-fields">
+                <div><dt>Flags</dt><dd>{record.flags.length ? [...new Set(record.flags.map(({ rule }) => rules[rule].label))].join(' · ') : 'No rule matched'}</dd></div>
+                <div><dt>Test results</dt><dd>{record.checks.map((check) => `${check.title} (${check.status === 'pass' ? 'passed' : 'failed'})`).join(' · ')}</dd></div>
+              </dl>
+            </details>
           </article>
         );
       })}
@@ -307,46 +302,49 @@ function DecisionLog({
   );
 }
 
-function Debrief({
-  records, onReplay, onLog,
-}: {
-  records: readonly Decision[]; onReplay: () => void; onLog: () => void;
-}) {
-  const ordered = [
-    ...records.map((record) => queue.find((item) => item.id === record.caseId)!),
-    ...queue.filter((change) => !records.some((record) => record.caseId === change.id)),
-  ];
+function Debrief({ records }: { records: readonly Decision[] }) {
+  const waiting = queue.filter((change) => !records.some((record) => record.caseId === change.id));
   return (
-    <>
-      <div className="debrief-banner">
-        <div><h2>What happened at the shop</h2><p>Explore the consequences of the decisions you recorded and the changes still waiting for review.</p></div>
-        <div className="debrief-actions">
-          <button className="button" onClick={onLog}>Decision log</button>
-          <button className="button primary" onClick={onReplay}>Play again <span aria-hidden="true">↻</span></button>
-        </div>
-      </div>
-      <div className="outcomes">
-        {ordered.map((change) => {
-          const record = records.find((item) => item.caseId === change.id);
+    <div className="debrief">
+      <section aria-labelledby="outcomes-title">
+        <h2 id="outcomes-title">Your decisions</h2>
+        {records.map((record) => {
+          const change = queue.find((item) => item.id === record.caseId)!;
           const outcome = outcomeFor(change, record);
           return (
             <article key={change.id} className="panel outcome">
               <div className="outcome-top">
-                <span className="pr-meta">#{change.id}{change.urgency && ' / Urgent'}</span>
+                <h3>{change.title}</h3>
                 <Badge tone={outcome.tone}>{outcome.label}</Badge>
               </div>
-              <h3>{change.title}</h3>
               <p><strong>{outcome.consequence}</strong> {change.truth.finding}</p>
               <details>
                 <summary>Evidence to look for</summary>
                 <p>{change.truth.followUp}</p>
               </details>
-              {record && <p className="outcome-actor">{actions[record.action].status} by {record.actor.name}</p>}
+              <p className="outcome-actor">Reviewed by {record.actor.name}</p>
             </article>
           );
         })}
-      </div>
-    </>
+      </section>
+      <section aria-labelledby="waiting-title">
+        <h2 id="waiting-title">Still awaiting review</h2>
+        <ul className="waiting-list">
+          {waiting.map((change) => (
+            <li className="outcome waiting-outcome" key={change.id}>
+              <details>
+                <summary>
+                  {change.title}
+                  {change.urgency && <small>Checkout is still blocked</small>}
+                </summary>
+                <p>{change.truth.finding}</p>
+                <p><strong>Evidence to look for</strong> · {change.truth.followUp}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }
 
@@ -427,54 +425,49 @@ function App() {
     <>
       <header className="site-header">
         <div className="site-inner">
-          <button className="brand" onClick={() => navigate(closed ? 'debrief' : 'review')} aria-label="Brunch practice workspace">
-            <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
-            <span>Brunch</span>
-          </button>
+          <button className="brand" onClick={() => navigate(closed ? 'debrief' : 'review')} aria-label="Brunch practice workspace">Brunch</button>
           <nav aria-label="Workspace">
-            <button className="nav-button" aria-current={page !== 'log' ? 'page' : undefined} onClick={() => navigate(closed ? 'debrief' : 'review')}>{closed ? 'Debrief' : 'Review'}</button>
-            <button className="nav-button" aria-current={page === 'log' ? 'page' : undefined} onClick={() => navigate('log')}>
-              Decision log <span className="nav-count">{records.length}</span>
-            </button>
+            <button className="nav-button" aria-current={page === (closed ? 'debrief' : 'review') ? 'page' : undefined} onClick={() => navigate(closed ? 'debrief' : 'review')}>{closed ? 'Debrief' : 'Review'}</button>
+            <button className="nav-button" aria-current={page === 'log' ? 'page' : undefined} onClick={() => navigate('log')}>Decision log</button>
           </nav>
-          <button className="help-button" onClick={() => help.current?.showModal()}><span aria-hidden="true">?</span> <span>How it works</span></button>
+          <button className="nav-button help-button" onClick={() => help.current?.showModal()}>How it works</button>
         </div>
       </header>
       <main className="container">
         <div className="intro">
           <div>
-            <div className="kicker"><span aria-hidden="true" /> Practice workspace</div>
             <h1 id="page-title" tabIndex={-1}>{page === 'review' ? 'Review queue' : page === 'log' ? 'Decision log' : 'Round debrief'}</h1>
             <p>{page === 'review'
-              ? 'Choose three AI-written changes to review for a small online shop. Every merge requires your approval.'
+              ? 'Choose three AI-written changes for a fictional shop. Every change needs human approval.'
               : page === 'log'
                 ? 'See who made each decision, what they cited, and what they were still unsure about.'
-                : 'See which changes went live, which stayed on hold, and what the checks missed.'}</p>
+                : 'See what went live, what’s still waiting, and what the tests missed.'}</p>
           </div>
-          {!closed && (
+          {!closed && page === 'review' && (
             <div className="round-panel">
               <label className="reviewer-field">Reviewing as <input aria-label="Reviewer name" value={reviewer} maxLength={40}
                 onChange={(event) => { setReviewer(event.target.value); setError(''); }} /></label>
               <div className="round-progress">
-                <span className="progress-marks" aria-hidden="true">{Array.from({ length: decisionLimit }, (_, index) => <i key={index} className={index < records.length ? 'used' : ''} />)}</span>
-                <span><strong>{records.length} of {decisionLimit}</strong> decisions</span>
+                <strong>{records.length} of {decisionLimit}</strong> decisions
               </div>
             </div>
           )}
+          {page === 'debrief' && <button className="button primary" onClick={replay}>Play again</button>}
           {closed && page === 'review' && <button className="button" onClick={() => navigate('debrief')}>Back to debrief</button>}
         </div>
-        <div className="session-message" role="status">{announcement}</div>
+        <div className="sr-only" role="status">{announcement}</div>
         {page === 'review' && (
           <div className="workspace">
-            <Queue current={current} records={records} onChoose={chooseCase} />
+            <button type="button" className="text-button mobile-queue-button" onClick={() => document.getElementById('queue-title')?.focus()}>See all pull requests ↓</button>
             <Review change={change} record={record} view={view} onView={setView} draft={draft}
               onDraft={(next) => { setDrafts((previous) => ({ ...previous, [current]: next })); setError(''); }}
               onSubmit={saveDecision} error={error} closed={closed} highlighted={highlighted} />
+            <Queue current={current} records={records} onChoose={chooseCase} />
           </div>
         )}
         {page === 'log' && <DecisionLog records={records} onEvidence={openCitation} onReturn={() => navigate(closed ? 'debrief' : 'review')} />}
-        {page === 'debrief' && <Debrief records={records} onReplay={replay} onLog={() => navigate('log')} />}
-        <footer className="footer"><span>Brunch · EPIC Group 4</span><span>Fictional shop · This round resets on reload</span></footer>
+        {page === 'debrief' && <Debrief records={records} />}
+        <footer className="footer"><span>Brunch · EPIC Group 4</span><span>Progress resets when you reload</span></footer>
       </main>
       <Help dialogRef={help} />
     </>
