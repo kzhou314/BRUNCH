@@ -42,35 +42,28 @@ function ResultRow({
           </span> : <span className="result-recommendation result-unavailable" aria-hidden="true">—</span>}
         </summary>
         <div className="outcome-detail">
-          <div className="outcome-explanation">
-            <section>
-              <h3>What happened</h3>
-              <p>{outcome.consequence}</p>
-              {record && <p>Reviewed by <strong>{record.actor.name}</strong></p>}
-            </section>
-            {record && <section>
-              <h3>Why this review</h3>
-              <p>{change.truth.finding}</p>
-            </section>}
-          </div>
-          {record && <section className="outcome-evidence">
-            <h3>Evidence and follow-up</h3>
-            {record.evidence.length > 0 ? (
-              <div className="cited-summary">
+          <p className="outcome-consequence">
+            {record && <>Reviewed by <strong>{record.actor.name}</strong> · </>}
+            {outcome.consequence}
+          </p>
+          {record && <div className="outcome-feedback">
+            <p><strong>Why this suggestion</strong> {change.truth.finding}</p>
+            <p><strong>What to check</strong> {change.truth.followUp}</p>
+            <div className="feedback-citations">
+              {record.evidence.length > 0 ? <>
                 <strong>Cited evidence</strong>
-                <ul>
+                <ul role="list">
                   {record.evidence.map((item) => (
                     <li key={item.id}>
                       <button type="button" className="text-button" onClick={() => onEvidence(change.id, item.id)}>
-                        {item.label} <span aria-hidden="true">↗</span>
+                        {item.label}
                       </button>
                     </li>
                   ))}
                 </ul>
-              </div>
-            ) : <p>No evidence cited.</p>}
-            <p><strong>What to check</strong> · {change.truth.followUp}</p>
-          </section>}
+              </> : <span>No evidence cited.</span>}
+            </div>
+          </div>}
         </div>
       </details>
     </li>

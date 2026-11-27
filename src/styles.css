@@ -236,15 +236,14 @@ details[open] > .result-row .result-chevron::before { margin: -2px 0 0; transfor
 .result-row small { color: var(--muted); font-size: .75rem; font-weight: 540; }
 .result-review, .result-recommendation strong { font-size: .86rem; font-weight: 650; }
 .result-unavailable { color: var(--muted); }
-.outcome-detail { padding: 12px 17px 15px 43px; border-top: 1px solid var(--stroke); }
-.outcome-explanation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 22px; }
-.outcome-explanation > :only-child { grid-column: 1 / -1; }
-.outcome-detail h3 { font: 650 1rem/1.25 var(--headline); }
-.outcome-detail p { margin-top: 4px; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
-.outcome-detail strong { color: var(--ink); font-weight: 650; }
-.outcome-evidence { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--stroke); }
-.cited-summary { margin-top: 5px; color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
-.cited-summary ul { margin: 2px 0 0; padding-left: 18px; list-style: disc; }
+.outcome-detail { padding: 10px 17px 12px 43px; border-top: 1px solid var(--stroke); color: var(--muted); font-size: .87rem; overflow-wrap: anywhere; }
+.outcome-detail > * { max-width: 94ch; }
+.outcome-detail strong { color: var(--ink); font-weight: 680; }
+.outcome-consequence { font-size: .83rem; }
+.outcome-feedback { display: grid; gap: 4px; margin-top: 8px; padding-left: 11px; border-left: 2px solid var(--stroke); }
+.outcome-feedback p strong { margin-right: 4px; }
+.feedback-citations { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: .8rem; }
+.feedback-citations .text-button { font-size: inherit; }
 summary { color: var(--blue); font-size: .87rem; font-weight: 650; cursor: pointer; }
 
 .help-dialog { width: min(580px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 22px; border: 1px solid var(--stroke); border-radius: 9px; background: var(--panel); color: var(--ink); }
@@ -285,8 +284,7 @@ summary { color: var(--blue); font-size: .87rem; font-weight: 650; cursor: point
   .result-row { grid-template-columns: 10px minmax(0, .65fr) minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "chevron name name name" ". state review recommendation"; padding-inline: 11px; gap: 4px 8px; }
   .result-row :is(.result-state, .result-review, .result-recommendation) { align-self: start; }
   .result-row .result-unavailable { display: none; }
-  .outcome-detail { padding-inline: 13px; }
-  .outcome-explanation { grid-template-columns: 1fr; }
+  .outcome-detail { padding-inline: 29px 11px; }
   .queue-toolbar { padding-inline: 10px; }
   .queue-group { padding-inline: 13px; }
   .queue-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title arrow" "labels checks"; padding-inline: 13px; gap: 5px 8px; }

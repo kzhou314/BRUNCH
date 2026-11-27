@@ -27,7 +27,7 @@ The November 13 alignment note in the submitted `Group-4-ASSESS.docx` governs th
 
 The pull request list, file and check tabs, and decision timeline draw on GitHub’s review workflow. [Pull request layout](https://docs.github.com/en/pull-requests/get-started/about-pull-requests) · [Reviewing changes](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request) · [Review history](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/viewing-a-pull-request-review)
 
-The debrief uses GitHub’s distinction between a submitted review and a pull request’s merge state, alongside expandable results from Actions run summaries. [Pull request reviews](https://docs.github.com/en/pull-requests/concepts/giving-reviews) · [Workflow run details](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs#viewing-logs-to-diagnose-failures)
+The debrief uses GitHub’s distinction between a submitted review and a pull request’s merge state. Expanded rows take their cue from the review conversation and Actions run details. They lead with the outcome, then show feedback and links to the exact evidence you cited. [Review conversation](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/viewing-a-pull-request-review) · [Workflow run details](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs#viewing-logs-to-diagnose-failures)
 
 ### Scenario traceability
 

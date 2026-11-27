@@ -115,7 +115,7 @@ try {
   const pricing = waiting.locator('.outcome').filter({ hasText: 'Refactor price calculations' });
   await pricing.locator('summary').click();
   await visible(pricing.getByText('The change stayed open at the end of the round.', { exact: true }));
-  assert.equal(await waiting.locator('.outcome-evidence').count(), 0);
+  assert.equal(await waiting.locator('.outcome-feedback').count(), 0);
   assert.equal(await pricing.getByText(/can change what customers pay/).count(), 0);
   const privacyCase = page.locator('.outcome').filter({ hasText: 'Simplify order page access' });
   assert.equal(await privacyCase.locator('details[open]').count(), 1);
@@ -131,7 +131,7 @@ try {
   await visible(receipts.locator('summary').getByText('Ask for information', { exact: true }));
   assert.equal(await receipts.locator('details[open]').count(), 0);
   await receipts.locator('summary').click();
-  await visible(receipts.getByRole('heading', { name: 'Why this review' }));
+  await visible(receipts.getByText(/the delivery test timed out/));
   await evidenceLink.click();
   await page.waitForFunction(() => document.activeElement.id === 'evidence-owner-order');
   assert.equal(await tab('Checks').getAttribute('aria-selected'), 'true');
@@ -183,7 +183,8 @@ try {
   await privacyCase.locator('summary').press('Enter');
   await visible(privacyCase.getByText('No evidence cited.', { exact: true }));
   await visible(privacyCase.getByText(/ownership check stayed in place/));
-  await visible(page.getByRole('heading', { name: 'Evidence and follow-up' }));
+  await visible(privacyCase.getByText('Why this suggestion', { exact: true }));
+  await visible(privacyCase.getByText(/What to check.*Cite the removed ownership check/));
   const unreviewedDiscount = waiting.locator('.outcome').filter({ hasText: 'Update the discount test' });
   await unreviewedDiscount.locator('summary').click();
   await visible(unreviewedDiscount.getByText('The change stayed open at the end of the round.', { exact: true }));
