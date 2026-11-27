@@ -1,11 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  actions, decide, decisionLimit, emptyDraft, outcomeFor, queue, rules,
+  actions, decide, decisionLimit, emptyDraft, queue, rules,
   type Decision, type Draft, type View,
 } from './gate.ts';
 import { Queue, Review, type EvidenceSection } from './PullRequests.tsx';
-import { Badge, viewNames } from './review-ui.tsx';
+import { viewNames } from './review-ui.tsx';
+import { Debrief } from './Debrief.tsx';
 
 type Page = 'queue' | 'review' | 'log' | 'debrief';
 
@@ -97,60 +98,6 @@ function DecisionLog({
         );
       })}
     </ol>
-  );
-}
-
-function Debrief({ records }: { records: readonly Decision[] }) {
-  const waiting = queue.filter((change) => !records.some((record) => record.caseId === change.id));
-  return (
-    <div className="debrief">
-      <section aria-labelledby="outcomes-title">
-        <h2 id="outcomes-title">Your decisions</h2>
-        {records.map((record) => {
-          const change = queue.find((item) => item.id === record.caseId)!;
-          const outcome = outcomeFor(change, record);
-          return (
-            <article key={change.id} className="panel outcome">
-              <div className="outcome-top">
-                <h3>{change.title}</h3>
-                <Badge tone={outcome.tone}>{outcome.label}</Badge>
-              </div>
-              <p>{record.actor.name} chose <strong>{actions[record.action].label}</strong>. {outcome.consequence}</p>
-              <div className="recommendation">
-                <h4>Recommended action <strong>{actions[change.truth.recommendedAction].label}</strong></h4>
-                <p>{change.truth.finding}</p>
-              </div>
-              <details open={record.action === 'approve' && change.truth.problem ? true : undefined}>
-                <summary>Evidence and follow-up</summary>
-                {record.evidence.length > 0 && <div className="cited-summary">
-                  <strong>You cited</strong>
-                  <ul>{record.evidence.map((item) => <li key={item.id}>{item.label}</li>)}</ul>
-                </div>}
-                <p><strong>What to check</strong> · {change.truth.followUp}</p>
-              </details>
-            </article>
-          );
-        })}
-      </section>
-      <section aria-labelledby="waiting-title">
-        <h2 id="waiting-title">Still awaiting review</h2>
-        <ul className="panel waiting-list">
-          {waiting.map((change) => (
-            <li className="outcome waiting-outcome" key={change.id}>
-              <details>
-                <summary>
-                  <span>{change.title}</span>
-                  <small className="waiting-action">Recommended · {actions[change.truth.recommendedAction].label}</small>
-                  {change.urgency && <small className="waiting-urgency">Checkout is still blocked</small>}
-                </summary>
-                <p>{change.truth.finding}</p>
-                <p><strong>What to check</strong> · {change.truth.followUp}</p>
-              </details>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
   );
 }
 
@@ -269,7 +216,7 @@ function App() {
                 : 'Choose three AI-written changes for a fictional shop. Every change needs human approval.'
               : page === 'log'
                 ? 'See who made each decision, what they cited, and what they were still unsure about.'
-                : 'See what happened and what we recommend for each change in this round.'}</p>
+                : 'Compare your submitted reviews with the suggested responses.'}</p>
           </div>
           {page === 'queue' && roundPanel}
           {page === 'debrief' && <div className="intro-actions">
@@ -293,7 +240,7 @@ function App() {
           </>
         )}
         {page === 'log' && <DecisionLog records={records} onEvidence={openCitation} onReview={chooseCase} onReturn={() => navigate('queue')} />}
-        {page === 'debrief' && <Debrief records={records} />}
+        {page === 'debrief' && <Debrief records={records} onEvidence={openCitation} />}
         <footer className="footer"><span>Brunch · EPIC Group 4</span><span>Progress resets when you reload</span></footer>
       </main>
       <Help dialogRef={help} />

@@ -11,7 +11,7 @@ On GitHub, open [Brunch.html](./Brunch.html) and click **Download raw file**. Op
 1. In **Pull requests**, open **Simplify order page access**. Both checks pass. Follow **View evidence** to the removed ownership check. Use **Files changed** and **Checks** to focus on either kind of evidence. Click **Review changes** to reach the form, then choose an action and click **Submit review**.
 2. Click **Choose another change**, then open **Fix the checkout crash**. It has no flag and is urgent. Decide whether it gets one of the remaining reviews.
 3. Open **Refactor price calculations** and switch to **Compact**. Compare when each version rounds the numbers, then submit your third review.
-4. In **Round debrief**, compare your choices with the recommended actions. Open **Evidence and follow-up** to see what to check next. Use **View decision log** to reopen cited evidence. For a quick replay, approve the order change after citing the passing test for opening your own order. The debrief shows the cited test alongside the check that could have exposed the privacy problem.
+4. In **Round debrief**, compare your submitted reviews with the suggested reviews. Open a reviewed change to see the reasoning and evidence. Unreviewed rows show what stayed open and any delays the shop was already facing. For a quick replay, approve the order change after citing the passing test for opening your own order. The debrief shows that it merged, calls out the privacy problem, and links back to the cited test.
 
 ## Develop locally
 
@@ -23,9 +23,11 @@ The November 13 alignment note in the submitted `Group-4-ASSESS.docx` governs th
 
 - Four deterministic rules bring changed permission logic, edited tests, sensitive settings, and failed checks to the front. The unflagged checkout fix is shown as urgent.
 - Both views use the same decision engine. A flagged approval records a named human reviewer, a cited line or check, their rationale, and any remaining uncertainty. A recorded citation tells a teammate what was claimed and where to look.
-- The local fixtures supply the code excerpts and check outcomes. The debrief reveals the planted issues after the third decision and provides evidence to look for. The cases illustrate review trade-offs in this simulation.
+- The local fixtures supply the code excerpts and check outcomes. After the third decision, the debrief reveals the planted issues and evidence for the changes the visitor reviewed. The cases illustrate review trade-offs in this simulation.
 
 The pull request list, file and check tabs, and decision timeline draw on GitHub’s review workflow. [Pull request layout](https://docs.github.com/en/pull-requests/get-started/about-pull-requests) · [Reviewing changes](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request) · [Review history](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/viewing-a-pull-request-review)
+
+The debrief uses GitHub’s distinction between a submitted review and a pull request’s merge state, alongside expandable results from Actions run summaries. [Pull request reviews](https://docs.github.com/en/pull-requests/concepts/giving-reviews) · [Workflow run details](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs#viewing-logs-to-diagnose-failures)
 
 ### Scenario traceability
 

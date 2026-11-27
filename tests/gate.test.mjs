@@ -36,7 +36,7 @@ test('the eight fixtures have concrete flag targets and a recommended decision f
     const expected = flagMatrix.get(change.id);
     assert.deepEqual(flags.map(({ rule, target }) => [rule, target]), expected ? [expected] : []);
     for (const flag of flags) assert.ok(evidence.some(({ id }) => id === flag.target));
-    assert.equal(outcomeFor(change).label, 'Still awaiting review');
+    assert.equal(outcomeFor(change).state, 'Open');
   }
 
   assert.ok(scenario(105).checks.every(({ status }) => status === 'pass'));
@@ -80,7 +80,6 @@ test('no automatic approval, duplicate decision, blank reviewer, or fourth decis
 
 test('all 9,072 full paths preserve named human decisions and show scripted trade-offs', () => {
   let paths = 0;
-  const observed = new Set();
 
   function visit(records) {
     if (records.length === decisionLimit) {
@@ -90,21 +89,21 @@ test('all 9,072 full paths preserve named human decisions and show scripted trad
         const record = records.find(({ caseId }) => caseId === change.id);
         assert.ok(!record || record.actor.kind === 'human' && record.actor.name === 'Dana');
         const outcome = outcomeFor(change, record);
-        if (record?.action === 'approve') {
-          assert.equal(outcome.label, change.truth.problem ? 'Problem merged' : 'Merged');
-        } else if (record?.action === 'revise') {
-          assert.equal(outcome.label, change.truth.problem ? 'Problem sent back' : 'Harmless change sent back');
-        } else if (record?.action === 'inquire') {
-          assert.equal(outcome.label, 'Awaiting information');
+        const approved = record?.action === 'approve';
+        assert.equal(outcome.state, approved ? 'Merged' : 'Open');
+        if (approved && change.truth.problem) {
+          assert.equal(outcome.concern, 'Problem went live');
+        } else if (approved && change.checks.some(({ status }) => status === 'fail')) {
+          assert.equal(outcome.concern, 'Merged with a failed check');
         } else {
-          assert.equal(outcome.label, 'Still awaiting review');
+          assert.equal(outcome.concern, undefined);
         }
-        if (change.urgency && record?.action !== 'approve') assert.match(outcome.consequence, /still blocked at checkout/);
-        observed.add(`${change.id} ${outcome.label}`);
+        if (change.urgency && !approved) {
+          assert.match(outcome.consequence, /blocked (?:at checkout|from completing checkout)/);
+        }
         return outcome;
       });
-      assert.equal(outcomes.filter(({ label }) => label === 'Still awaiting review').length, 5);
-      assert.equal(outcomes.filter(({ label }) => label === 'Merged' || label === 'Problem merged').length, merged);
+      assert.equal(outcomes.filter(({ state }) => state === 'Merged').length, merged);
       return;
     }
 
@@ -122,7 +121,25 @@ test('all 9,072 full paths preserve named human decisions and show scripted trad
 
   visit([]);
   assert.equal(paths, 9072);
-  for (const example of ['105 Problem merged', '105 Problem sent back', '107 Harmless change sent back', '108 Problem merged', '103 Merged', '103 Still awaiting review']) {
-    assert.ok(observed.has(example), example);
+});
+
+test('the debrief describes the shop impact of holding or merging each consequential change', () => {
+  function result(id, action) {
+    const change = scenario(id);
+    const draft = action === 'approve' ? approvalFor(change) : { ...emptyDraft, action };
+    return outcomeFor(change, decide([], id, 'Dana', 'guided', draft).record);
   }
+
+  assert.match(result(103, 'revise').consequence, /working change.*still blocked at checkout/);
+  assert.match(result(103, 'approve').consequence, /Customers can finish checkout/);
+  assert.match(result(104, 'approve').consequence, /delivery test was still failing/);
+  assert.match(result(105, 'revise').consequence, /ownership check stayed in place/);
+  assert.match(result(105, 'approve').consequence, /customers can now see order details/);
+  assert.match(result(106, 'revise').consequence, /original test can still catch.*bug still needs a fix/);
+  assert.match(result(106, 'approve').consequence, /test now accepts.*still ignores the discount/);
+  assert.match(result(108, 'approve').consequence, /now produce a different total/);
+  for (const id of [105, 106]) {
+    assert.equal(outcomeFor(scenario(id)).consequence, 'The change stayed open at the end of the round.');
+  }
+  assert.match(outcomeFor(scenario(103)).consequence, /blocked from completing checkout/);
 });

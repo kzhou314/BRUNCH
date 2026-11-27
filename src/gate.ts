@@ -26,7 +26,14 @@ export type Change = {
   files: readonly { path: string; area: Area; lines: readonly DiffLine[] }[];
   annotation: string;
   checks: readonly Check[];
-  truth: { problem: boolean; recommendedAction: Action; finding: string; followUp: string };
+  truth: {
+    problem: boolean;
+    recommendedAction: Action;
+    finding: string;
+    followUp: string;
+    mergedImpact?: string;
+    heldImpact?: string;
+  };
   claims: readonly string[];
 };
 
@@ -95,9 +102,9 @@ export function evidenceFor(change: Change): Evidence[] {
 }
 
 export const actions = {
-  approve: { label: 'Approve & merge', status: 'Merged' },
-  revise: { label: 'Request changes', status: 'Changes requested' },
-  inquire: { label: 'Ask for information', status: 'Awaiting information' },
+  approve: { label: 'Approve & merge', review: 'Approved', status: 'Merged' },
+  revise: { label: 'Request changes', review: 'Changes requested', status: 'Changes requested' },
+  inquire: { label: 'Ask for information', review: 'Information requested', status: 'Awaiting information' },
 } as const;
 
 export type Action = keyof typeof actions;
@@ -157,23 +164,27 @@ export function decide(
   };
 }
 
-export type Tone = 'neutral' | 'amber' | 'green' | 'red';
+export type Tone = 'neutral' | 'amber' | 'green' | 'red' | 'plum';
+export type PullRequestState = 'Open' | 'Merged';
 
-export function outcomeFor(change: Change, decision?: Decision): { label: string; tone: Tone; consequence: string } {
-  if (decision?.action === 'approve') {
-    return change.truth.problem
-      ? { label: 'Problem merged', tone: 'red', consequence: 'The shop shipped the change with the problem still in place.' }
-      : { label: 'Merged', tone: 'green', consequence: 'The change went live in the shop.' };
+export function pullRequestState(decision?: Decision): PullRequestState {
+  return decision?.action === 'approve' ? 'Merged' : 'Open';
+}
+
+export function outcomeFor(change: Change, decision?: Decision): { state: PullRequestState; consequence: string; concern?: string } {
+  const state = pullRequestState(decision);
+  if (state === 'Merged') {
+    const concern = change.truth.problem
+      ? 'Problem went live'
+      : decision?.checks.some((check) => check.status === 'fail') ? 'Merged with a failed check' : undefined;
+    return { state, consequence: change.truth.mergedImpact ?? 'The change went live in the shop.', concern };
   }
 
-  const delay = change.urgency ? ' Customers are still blocked at checkout.' : '';
-  if (decision?.action === 'revise') {
-    return change.truth.problem
-      ? { label: 'Problem sent back', tone: 'green', consequence: 'The proposed change stayed out of the shop and needs revision.' }
-      : { label: 'Harmless change sent back', tone: 'amber', consequence: 'A sound change was sent back for rework.' + delay };
-  }
-  if (decision?.action === 'inquire') {
-    return { label: 'Awaiting information', tone: 'amber', consequence: 'The change stayed on hold while the reviewer waited for more information.' + delay };
-  }
-  return { label: 'Still awaiting review', tone: 'neutral', consequence: 'The change is waiting for a human decision.' + delay };
+  const disposition = decision?.action === 'revise'
+    ? change.truth.problem ? 'The proposed change was sent back for revision.' : 'A working change was sent back for rework.'
+    : decision?.action === 'inquire'
+      ? 'The change stayed on hold while the reviewer waited for an answer.'
+      : 'The change stayed open at the end of the round.';
+  const impact = decision ? change.truth.heldImpact : change.urgency;
+  return { state, consequence: [disposition, impact].filter(Boolean).join(' ') };
 }

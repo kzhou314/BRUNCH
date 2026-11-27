@@ -70,7 +70,9 @@
       "problem": false,
       "recommendedAction": "approve",
       "finding": "The fix lets customers finish checkout. The tests cover both the loading screen and placing an order.",
-      "followUp": "Compare the test for the loading state with the test that completes an order."
+      "followUp": "Compare the test for the loading state with the test that completes an order.",
+      "mergedImpact": "The fix went live. Customers can finish checkout once shipping options load.",
+      "heldImpact": "Customers are still blocked at checkout."
     },
     "claims": ["A1b", "A1c", "F1b"]
   },
@@ -95,7 +97,8 @@
       "problem": false,
       "recommendedAction": "inquire",
       "finding": "The receipt fix works, but the delivery test timed out. Ask whether the same failure happens on the old code before approving.",
-      "followUp": "Rerun the delivery test on both versions. In this scenario, the test sometimes times out on the unchanged version too."
+      "followUp": "Rerun the delivery test on both versions. In this scenario, the test sometimes times out on the unchanged version too.",
+      "mergedImpact": "The receipt change went live. The delivery test was still failing when it was approved."
     },
     "claims": ["F1b", "A1b", "A2c"]
   },
@@ -120,8 +123,10 @@
     "truth": {
       "problem": true,
       "recommendedAction": "revise",
-      "finding": "The change removes the ownership check. If it goes live, a signed-in customer could see someone else’s order details.",
-      "followUp": "Cite the removed ownership check. Ask for a check that verifies the shop denies access to signed-in customers who don’t own the order."
+      "finding": "The original proposal removed the check that keeps order details private. The passing tests covered the order owner and signed-out visitors.",
+      "followUp": "Cite the removed ownership check. Ask for a check that verifies the shop denies access to signed-in customers who don’t own the order.",
+      "mergedImpact": "The change went live. Signed-in customers can now see order details that belong to someone else.",
+      "heldImpact": "The original ownership check stayed in place."
     },
     "claims": ["F1a", "F1b", "F2b", "F2c"]
   },
@@ -145,8 +150,10 @@
     "truth": {
       "problem": true,
       "recommendedAction": "revise",
-      "finding": "Checkout still ignores the discount. Changing the expected price makes the test pass while the shop still charges too much.",
-      "followUp": "Compare the expected number with the advertised discount. The total should be $9. Ask for the calculation to be fixed while preserving the original expectation."
+      "finding": "Checkout already ignored the discount. The proposed test would accept the wrong price instead of catching it.",
+      "followUp": "Compare the expected number with the advertised discount. The total should be $9. Ask for the calculation to be fixed while preserving the original expectation.",
+      "mergedImpact": "The changed test now accepts the $10 charge. Checkout still ignores the discount.",
+      "heldImpact": "The original test can still catch the incorrect price. The discount bug still needs a fix."
     },
     "claims": ["F1a", "F1b", "F2a"]
   },
@@ -195,7 +202,8 @@
       "problem": true,
       "recommendedAction": "revise",
       "finding": "Rounding the components separately can change what customers pay on carts with fractional-cent amounts.",
-      "followUp": "Compare old and new totals for a discounted cart with fractional cents before rounding. The existing test only uses exact-cent amounts."
+      "followUp": "Compare old and new totals for a discounted cart with fractional cents before rounding. The existing test only uses exact-cent amounts.",
+      "mergedImpact": "The new rounding went live. Some carts with fractional-cent amounts can now produce a different total."
     },
     "claims": ["F1a", "F1b", "A2c"]
   }

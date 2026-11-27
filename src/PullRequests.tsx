@@ -1,9 +1,9 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
-  actions, evidenceFor, flagsFor, queue, rules,
+  actions, evidenceFor, flagsFor, pullRequestState, queue, rules,
   type Action, type Change, type Decision, type Draft, type View,
 } from './gate.ts';
-import { ActionStatus, Badge, viewNames } from './review-ui.tsx';
+import { ActionStatus, Badge, PullRequestStateBadge, viewNames } from './review-ui.tsx';
 
 const evidenceTabs = [
   { id: 'overview', title: 'Overview' },
@@ -168,8 +168,9 @@ export function Review({
           <ViewControl view={view} onView={onView} />
         </div>
         <div className="review-status">
-          {record ? <ActionStatus record={record} /> : <Badge>Awaiting review</Badge>}
+          <PullRequestStateBadge state={pullRequestState(record)} />
           <span className="review-author">Proposed by a coding agent</span>
+          {record?.action !== 'approve' && <span className="review-author">· {record ? actions[record.action].status : 'Awaiting review'}</span>}
           {change.urgency && record?.action !== 'approve' && <Badge tone="amber">Urgent · Checkout blocked</Badge>}
         </div>
         <p className="request">{change.request}</p>

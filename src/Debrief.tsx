@@ -1,0 +1,139 @@
+import { actions, outcomeFor, queue, type Change, type Decision } from './gate.ts';
+import { PullRequestStateBadge } from './review-ui.tsx';
+
+type OpenEvidence = (caseId: number, target: string) => void;
+
+type CaseResult = {
+  change: Change;
+  record?: Decision;
+  outcome: ReturnType<typeof outcomeFor>;
+};
+
+function ResultRow({
+  change, record, outcome, initiallyOpen, onEvidence,
+}: CaseResult & {
+  initiallyOpen?: boolean;
+  onEvidence: OpenEvidence;
+}) {
+  const recommendation = change.truth.recommendedAction;
+  const suggestedReview = recommendation === 'approve' ? 'Approve' : actions[recommendation].label;
+
+  return (
+    <li className="outcome">
+      <details open={initiallyOpen || undefined}>
+        <summary className="result-row">
+          <span className="result-chevron" aria-hidden="true" />
+          <span className="result-name">
+            <strong>{change.title}</strong>
+            <span className="pr-number">#{change.id}</span>
+            {outcome.concern && <span className="result-concern">{outcome.concern}</span>}
+          </span>
+          <span className="result-state">
+            <small>State</small>
+            <PullRequestStateBadge state={outcome.state} />
+          </span>
+          <span className="result-review">
+            <small>Your review</small>
+            <span>{record ? actions[record.action].review : 'Not reviewed'}</span>
+          </span>
+          {record ? <span className="result-recommendation">
+            <small>Suggested review</small>
+            <strong>{suggestedReview}</strong>
+          </span> : <span className="result-recommendation result-unavailable" aria-hidden="true">—</span>}
+        </summary>
+        <div className="outcome-detail">
+          <div className="outcome-explanation">
+            <section>
+              <h3>What happened</h3>
+              <p>{outcome.consequence}</p>
+              {record && <p>Reviewed by <strong>{record.actor.name}</strong></p>}
+            </section>
+            {record && <section>
+              <h3>Why this review</h3>
+              <p>{change.truth.finding}</p>
+            </section>}
+          </div>
+          {record && <section className="outcome-evidence">
+            <h3>Evidence and follow-up</h3>
+            {record.evidence.length > 0 ? (
+              <div className="cited-summary">
+                <strong>Cited evidence</strong>
+                <ul>
+                  {record.evidence.map((item) => (
+                    <li key={item.id}>
+                      <button type="button" className="text-button" onClick={() => onEvidence(change.id, item.id)}>
+                        {item.label} <span aria-hidden="true">↗</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : <p>No evidence cited.</p>}
+            <p><strong>What to check</strong> · {change.truth.followUp}</p>
+          </section>}
+        </div>
+      </details>
+    </li>
+  );
+}
+
+export function Debrief({
+  records, onEvidence,
+}: {
+  records: readonly Decision[];
+  onEvidence: OpenEvidence;
+}) {
+  const results = queue.map((change) => {
+    const record = records.find((item) => item.caseId === change.id);
+    return { change, record, outcome: outcomeFor(change, record) };
+  });
+  const reviewed = records.map((record) => results.find(({ change }) => change.id === record.caseId)!);
+  const waiting = results.filter(({ record }) => !record);
+  const firstConcern = reviewed.find(({ outcome }) => outcome.concern);
+  const urgentOpen = results.find(({ change, outcome }) => change.urgency && outcome.state === 'Open');
+
+  return (
+    <div className="debrief">
+      <section className="panel round-summary" aria-labelledby="round-summary-title">
+        <header>
+          <h2 id="round-summary-title">Round summary</h2>
+          <span>{records.length} of {queue.length} reviewed</span>
+        </header>
+        <dl>
+          <div><dt>Merged</dt><dd>{reviewed.filter(({ outcome }) => outcome.state === 'Merged').length}</dd></div>
+          <div><dt>Changes requested</dt><dd>{records.filter(({ action }) => action === 'revise').length}</dd></div>
+          <div><dt>Awaiting information</dt><dd>{records.filter(({ action }) => action === 'inquire').length}</dd></div>
+          <div><dt>Unreviewed</dt><dd>{waiting.length}</dd></div>
+        </dl>
+        {urgentOpen && <p className="round-attention">
+          <strong>Shop impact</strong> {urgentOpen.change.urgency}{' '}
+          <span className="pr-number">#{urgentOpen.change.id}</span>
+        </p>}
+      </section>
+
+      <section className="panel result-group" aria-labelledby="results-title">
+        <header className="result-group-header">
+          <h2 id="results-title">Pull requests</h2>
+          <span className="result-state" aria-hidden="true">State</span>
+          <span className="result-review" aria-hidden="true">Your review</span>
+          <span className="result-recommendation" aria-hidden="true">Suggested review</span>
+        </header>
+        <section aria-labelledby="outcomes-title">
+          <h3 id="outcomes-title" className="result-subheading">Reviewed this round</h3>
+          <ul>
+            {reviewed.map((row) => (
+              <ResultRow key={row.change.id} {...row} onEvidence={onEvidence}
+                initiallyOpen={row.change.id === firstConcern?.change.id} />
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="waiting-title">
+          <h3 id="waiting-title" className="result-subheading">Unreviewed this round</h3>
+          <ul>
+            {waiting.map((row) => <ResultRow key={row.change.id} {...row} onEvidence={onEvidence} />)}
+          </ul>
+        </section>
+      </section>
+    </div>
+  );
+}
