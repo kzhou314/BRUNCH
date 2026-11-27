@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+
+const executablePath = process.env.BRUNCH_BROWSER_PATH;
+const browser = await chromium.launch({
+  ...(executablePath ? { executablePath } : { channel: 'chrome' }),
+  chromiumSandbox: true,
+});
+const url = new URL('../Brunch.html', import.meta.url).href;
+
+try {
+  const page = await browser.newPage({ offline: true, viewport: { width: 1440, height: 1000 } });
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url())) problems.push(`Unexpected network request to ${request.url()}`);
+  });
+  const click = (name) => page.getByRole('button', { name, exact: true }).click();
+  const visible = (locator) => locator.waitFor({ state: 'visible' });
+  const choose = (title) => page.getByRole('button', { name: new RegExp(title) }).click();
+  const act = async (name) => {
+    await page.getByRole('radio', { name, exact: true }).check();
+    await click('Record decision');
+  };
+
+  await page.goto(url);
+  await visible(page.getByRole('heading', { name: 'Review queue', exact: true }));
+  assert.equal(await page.locator('.queue-row').count(), 8);
+  assert.equal(await page.locator('.queue-row').filter({ hasText: 'Merged' }).count(), 0);
+  assert.equal(await page.getByText('A signed-in customer could see another customer’s order details', { exact: false }).count(), 0);
+  await click('How it works');
+  await visible(page.getByRole('dialog'));
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'hidden' });
+  await page.getByRole('textbox', { name: 'Reviewer name' }).fill('Demo Dana');
+
+  await click('View evidence');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'evidence-order-owner');
+  await act('Approve & merge');
+  await visible(page.getByRole('alert').filter({ hasText: 'Select a code line or test result as evidence.' }));
+  assert.equal(await page.locator('.queue-row').filter({ hasText: 'Merged' }).count(), 0);
+  await page.getByRole('checkbox', { name: 'Cite Customer can open their own order' }).check();
+  await click('Compact');
+  assert.equal(await page.getByText('Keeps the sign-in check and removes', { exact: false }).count(), 0);
+  assert.equal(await page.getByRole('checkbox', { name: 'Cite Customer can open their own order' }).isChecked(), true);
+  await click('Record decision');
+  await visible(page.getByRole('alert').filter({ hasText: 'Explain what you checked' }));
+  await page.getByLabel('What did you check, and why approve?').fill('I checked that the customer could open their own order.');
+  await click('Record decision');
+  await visible(page.getByRole('alert').filter({ hasText: 'remaining uncertainty' }));
+  await page.getByLabel('What are you still unsure about?').fill('None');
+  await click('Record decision');
+  await visible(page.getByRole('status').filter({ hasText: '#105 · Merged by Demo Dana' }));
+
+  await click('Guided');
+  await page.getByRole('checkbox', { name: /Cite shop\/checkout\/discount.test.ts.*removed/ }).check();
+  await act('Request changes');
+  await choose('Fix missing item details in receipts');
+  await click('View evidence');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'evidence-email-queue');
+  await page.getByRole('radio', { name: 'Ask for information' }).check();
+  await page.getByLabel('What information would help?').fill('Can you rerun the delivery check on the original code?');
+  await click('Record decision');
+
+  await visible(page.getByRole('heading', { name: 'Round debrief' }));
+  assert.equal(await page.locator('.outcome').count(), 8);
+  await visible(page.locator('.outcome').filter({ hasText: 'Simplify order page access' }).getByText('Problem merged'));
+  await visible(page.locator('.outcome').filter({ hasText: 'Update the discount test' }).getByText('Problem sent back'));
+  await visible(page.locator('.outcome').filter({ hasText: 'Fix the checkout crash' }).getByText(/Customers are still blocked at checkout/));
+  await visible(page.locator('.outcome').filter({ hasText: 'Refactor price calculations' }).getByText('Still awaiting review'));
+  const privacyCase = page.locator('.outcome').filter({ hasText: 'Simplify order page access' });
+  await privacyCase.getByText('Evidence to look for').click();
+  await visible(privacyCase.getByText('Cite the removed ownership check.', { exact: false }));
+
+  await page.locator('.debrief-actions').getByRole('button', { name: 'Decision log' }).click();
+  assert.equal(await page.locator('.log-card').count(), 3);
+  const approval = page.locator('.log-card').filter({ hasText: 'Simplify order page access' });
+  await visible(approval.getByText('Demo Dana', { exact: true }));
+  await visible(approval.getByText('I checked that the customer could open their own order.', { exact: true }));
+  await visible(approval.getByText('None', { exact: true }));
+  await approval.getByRole('button', { name: /Customer can open their own order/ }).click();
+  await visible(page.getByRole('heading', { name: 'Review queue' }));
+  assert.equal(await page.locator('.check-row.highlighted').count(), 1);
+  assert.equal(await page.getByRole('button', { name: 'Record decision' }).count(), 0);
+  await click('Back to debrief');
+  await click('Play again');
+  await visible(page.getByText('0 of 3'));
+  assert.equal(await page.getByRole('button', { name: 'Guided' }).getAttribute('aria-pressed'), 'true');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await choose('Fix the checkout crash');
+  await act('Approve & merge');
+  await visible(page.getByRole('status').filter({ hasText: '#103 · Merged by Dana' }));
+  await choose('Refactor price calculations');
+  await act('Ask for information');
+  await choose('Adjust the shop’s request limit');
+  await act('Request changes');
+  await visible(page.getByRole('heading', { name: 'Round debrief' }));
+  await visible(page.locator('.outcome').filter({ hasText: 'Adjust the shop’s request limit' }).getByText('Harmless change sent back'));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  assert.deepEqual(problems, []);
+  console.log('Two complete browser rounds passed offline, including Guided and Compact views, log citations, replay, and mobile layout.');
+} finally {
+  await browser.close();
+}

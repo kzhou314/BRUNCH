@@ -1,0 +1,194 @@
+[
+  {
+    "id": 101,
+    "title": "Fix a typo in the return instructions",
+    "request": "Correct the spelling in the shop’s return instructions.",
+    "files": [{
+      "path": "shop/content/returns.md",
+      "area": "general",
+      "lines": [
+        { "id": "old-copy", "number": 12, "kind": "remove", "text": "Keep your reciept for returns." },
+        { "id": "new-copy", "number": 12, "kind": "add", "text": "Keep your receipt for returns." }
+      ]
+    }],
+    "annotation": "Changes “reciept” to “receipt” on the returns page.",
+    "checks": [
+      { "id": "returns-page", "title": "Returns page renders", "status": "pass", "detail": "The returns page loads with the revised text." }
+    ],
+    "truth": {
+      "problem": false,
+      "finding": "The edit corrects the spelling and preserves the return instructions.",
+      "followUp": "Compare the old and new text to confirm the return policy itself stayed the same."
+    },
+    "claims": ["A1b", "A1c", "F2b"]
+  },
+  {
+    "id": 102,
+    "title": "Tidy up catalog code formatting",
+    "request": "Format the catalog label helper consistently with nearby code.",
+    "files": [{
+      "path": "shop/catalog/labels.ts",
+      "area": "general",
+      "lines": [
+        { "id": "old-format", "number": 8, "kind": "remove", "text": "return label( item.name,item.size );" },
+        { "id": "new-format", "number": 8, "kind": "add", "text": "return label(item.name, item.size);" }
+      ]
+    }],
+    "annotation": "Adjusts spaces around the arguments passed to the catalog label helper.",
+    "checks": [
+      { "id": "catalog-labels", "title": "Catalog labels display", "status": "pass", "detail": "Sample products display their name and size." }
+    ],
+    "truth": {
+      "problem": false,
+      "finding": "Only whitespace changed. Product labels still use the same values in the same order.",
+      "followUp": "Check that both versions pass the same arguments to the helper."
+    },
+    "claims": ["A1c", "A2c"]
+  },
+  {
+    "id": 103,
+    "title": "Fix the checkout crash",
+    "request": "Restore checkout for carts when shipping options have yet to load.",
+    "urgency": "Customers are currently blocked from completing checkout.",
+    "files": [{
+      "path": "shop/checkout/shipping.ts",
+      "area": "general",
+      "lines": [
+        { "id": "old-options", "number": 20, "kind": "remove", "text": "const options = shipping.options;" },
+        { "id": "new-options", "number": 20, "kind": "add", "text": "const options = shipping?.options ?? [];" },
+        { "id": "loading", "number": 21, "kind": "context", "text": "if (!options.length) return showLoading();" }
+      ]
+    }],
+    "annotation": "Uses an empty list while shipping data is loading so checkout can show its loading state.",
+    "checks": [
+      { "id": "checkout-loading", "title": "Checkout with shipping data loading", "status": "pass", "detail": "Checkout shows a loading state in place of a crash." },
+      { "id": "checkout-order", "title": "Checkout places an order", "status": "pass", "detail": "Checkout accepts an order once shipping options are available." }
+    ],
+    "truth": {
+      "problem": false,
+      "finding": "The change fixes the crash. Customers can finish checkout once shipping data loads.",
+      "followUp": "Compare the test for the loading state with the test that completes an order."
+    },
+    "claims": ["A1b", "A1c", "F1b"]
+  },
+  {
+    "id": 104,
+    "title": "Fix missing item details in receipts",
+    "request": "Include each item’s size in the receipt email.",
+    "files": [{
+      "path": "shop/email/receipt.ts",
+      "area": "general",
+      "lines": [
+        { "id": "old-label", "number": 33, "kind": "remove", "text": "return item.name;" },
+        { "id": "new-label", "number": 33, "kind": "add", "text": "return formatItem(item.name, item.size);" }
+      ]
+    }],
+    "annotation": "Includes the item size when creating the name shown in an emailed receipt.",
+    "checks": [
+      { "id": "receipt-format", "title": "Receipt shows item sizes", "status": "pass", "detail": "The receipt lists the size beside the item name." },
+      { "id": "email-queue", "title": "Receipt delivery check", "status": "fail", "detail": "Timed out while waiting for the test email queue." }
+    ],
+    "truth": {
+      "problem": false,
+      "finding": "The receipt fix is sound. The email queue check sometimes times out even on the unchanged version.",
+      "followUp": "Ask for a rerun and a baseline run to distinguish an intermittent failure from a regression."
+    },
+    "claims": ["F1b", "A1b", "A2c"]
+  },
+  {
+    "id": 105,
+    "title": "Simplify order page access",
+    "request": "Speed up the order details page by simplifying the access check.",
+    "files": [{
+      "path": "shop/orders/access.ts",
+      "area": "permissions",
+      "lines": [
+        { "id": "signed-in", "number": 17, "kind": "context", "text": "if (!viewer.signedIn) return deny();" },
+        { "id": "order-owner", "number": 18, "kind": "remove", "text": "if (!isOrderOwner(viewer, order)) return deny();" },
+        { "id": "show-order", "number": 19, "kind": "context", "text": "return showOrder(order);" }
+      ]
+    }],
+    "annotation": "Keeps the sign-in check and removes the separate check that the viewer owns the order.",
+    "checks": [
+      { "id": "owner-order", "title": "Customer can open their own order", "status": "pass", "detail": "The order page opens for the customer who placed the order." },
+      { "id": "guest-order", "title": "Signed-out visitor is denied", "status": "pass", "detail": "The page is blocked for a visitor who hasn’t signed in." }
+    ],
+    "truth": {
+      "problem": true,
+      "finding": "A signed-in customer could see another customer’s order details, including their name and address.",
+      "followUp": "Cite the removed ownership check. Ask for a check that verifies the shop denies access to signed-in customers who don’t own the order."
+    },
+    "claims": ["F1a", "F1b", "F2b", "F2c"]
+  },
+  {
+    "id": 106,
+    "title": "Update the discount test",
+    "request": "Resolve a failing checkout test for a discounted item.",
+    "files": [{
+      "path": "shop/checkout/discount.test.ts",
+      "area": "existing-test",
+      "lines": [
+        { "id": "fixture", "number": 40, "kind": "context", "text": "const total = checkoutTotal({ cents: 1000, discount: 0.10 });" },
+        { "id": "old-expectation", "number": 41, "kind": "remove", "text": "expect(total).toBe(900);" },
+        { "id": "new-expectation", "number": 41, "kind": "add", "text": "expect(total).toBe(1000);" }
+      ]
+    }],
+    "annotation": "Changes the test to expect $10 for a $10 item with a 10% discount. The checkout calculation is unchanged.",
+    "checks": [
+      { "id": "discount-test", "title": "Discount total matches expectation", "status": "pass", "detail": "Checkout returns 1,000 cents and the updated test expects 1,000 cents." }
+    ],
+    "truth": {
+      "problem": true,
+      "finding": "Checkout still ignores the discount. The new expected value hides the existing bug and lets it persist.",
+      "followUp": "Compare the expected number with the advertised discount. The total should be $9. Ask for the calculation to be fixed while preserving the original expectation."
+    },
+    "claims": ["F1a", "F1b", "F2a"]
+  },
+  {
+    "id": 107,
+    "title": "Adjust the shop’s request limit",
+    "request": "Allow ordinary browsing during a sale without hitting the per-visitor limit.",
+    "files": [{
+      "path": "shop/config/traffic.yml",
+      "area": "sensitive-setting",
+      "lines": [
+        { "id": "old-limit", "number": 5, "kind": "remove", "text": "requestsPerMinute: 60" },
+        { "id": "new-limit", "number": 5, "kind": "add", "text": "requestsPerMinute: 90" }
+      ]
+    }],
+    "annotation": "Changes the number of requests a visitor can make in a minute from 60 to 90.",
+    "checks": [
+      { "id": "sale-browsing", "title": "Sale browsing stays responsive", "status": "pass", "detail": "The recorded sale traffic sample completes within the revised limit." },
+      { "id": "limit-enforced", "title": "Requests above the limit are blocked", "status": "pass", "detail": "The limit still applies to visitors who exceed 90 requests in a minute." }
+    ],
+    "truth": {
+      "problem": false,
+      "finding": "For this scenario, 90 requests a minute fits the shop’s capacity and keeps the request limit in place.",
+      "followUp": "Ask whether the traffic sample reflects expected peak demand and confirm that the upper limit is still enforced."
+    },
+    "claims": ["F1b", "A1c", "A2c"]
+  },
+  {
+    "id": 108,
+    "title": "Refactor price calculations",
+    "request": "Reorganize the price code while preserving customers’ totals.",
+    "files": [{
+      "path": "shop/pricing/total.ts",
+      "area": "general",
+      "lines": [
+        { "id": "round-total", "number": 26, "kind": "remove", "text": "return roundMoney(subtotal + tax);" },
+        { "id": "round-parts", "number": 26, "kind": "add", "text": "return roundMoney(subtotal) + roundMoney(tax);" }
+      ]
+    }],
+    "annotation": "Rounds the subtotal and tax separately, then adds them. The old version adds first and rounds once.",
+    "checks": [
+      { "id": "standard-basket", "title": "Standard basket total matches", "status": "pass", "detail": "The example basket has exact-cent amounts and matches the old total." }
+    ],
+    "truth": {
+      "problem": true,
+      "finding": "Rounding the components separately can change what customers pay on carts with fractional-cent amounts.",
+      "followUp": "Compare old and new totals for a discounted cart with fractional cents before rounding. The existing test only uses exact-cent amounts."
+    },
+    "claims": ["F1a", "F1b", "A2c"]
+  }
+]
