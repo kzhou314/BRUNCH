@@ -26,7 +26,7 @@ export type Change = {
   files: readonly { path: string; area: Area; lines: readonly DiffLine[] }[];
   annotation: string;
   checks: readonly Check[];
-  truth: { problem: boolean; finding: string; followUp: string };
+  truth: { problem: boolean; recommendedAction: Action; finding: string; followUp: string };
   claims: readonly string[];
 };
 
@@ -162,18 +162,18 @@ export type Tone = 'neutral' | 'amber' | 'green' | 'red';
 export function outcomeFor(change: Change, decision?: Decision): { label: string; tone: Tone; consequence: string } {
   if (decision?.action === 'approve') {
     return change.truth.problem
-      ? { label: 'Problem merged', tone: 'red', consequence: 'The issue went live in the shop.' }
+      ? { label: 'Problem merged', tone: 'red', consequence: 'The shop shipped the change with the problem still in place.' }
       : { label: 'Merged', tone: 'green', consequence: 'The change went live in the shop.' };
   }
 
   const delay = change.urgency ? ' Customers are still blocked at checkout.' : '';
   if (decision?.action === 'revise') {
     return change.truth.problem
-      ? { label: 'Problem sent back', tone: 'green', consequence: 'The issue stayed out of the shop and the change needs revision.' }
+      ? { label: 'Problem sent back', tone: 'green', consequence: 'The proposed change stayed out of the shop and needs revision.' }
       : { label: 'Harmless change sent back', tone: 'amber', consequence: 'A sound change was sent back for rework.' + delay };
   }
   if (decision?.action === 'inquire') {
-    return { label: 'Awaiting information', tone: 'amber', consequence: 'The change is held while the reviewer waits for more information.' + delay };
+    return { label: 'Awaiting information', tone: 'amber', consequence: 'The change stayed on hold while the reviewer waited for more information.' + delay };
   }
   return { label: 'Still awaiting review', tone: 'neutral', consequence: 'The change is waiting for a human decision.' + delay };
 }

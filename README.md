@@ -9,9 +9,13 @@ On GitHub, open [Brunch.html](./Brunch.html) and click **Download raw file**. Op
 ### Two-minute walkthrough
 
 1. Open **Simplify order page access**. The checks both pass. Follow **View evidence** to the removed ownership check. Approve to see the citation and note requirements, then decide whether to approve, request changes, or ask for information.
-2. Open **Fix the checkout crash**. It has no flag and is urgent. Decide whether it gets one of the remaining reviews.
+2. Click **Choose another change**, then open **Fix the checkout crash**. It has no flag and is urgent. Decide whether it gets one of the remaining reviews.
 3. Switch to **Compact**, open **Refactor price calculations** and compare when each version rounds the numbers. Record a third decision.
-4. In **Round debrief**, open **Evidence to look for** on the order or pricing case. Use **Decision log** to show the reviewer’s name and reopen any evidence they cited. For a quick replay, approve the order change after citing the passing test for opening your own order. The log shows exactly what was cited, and the debrief shows the privacy problem that still shipped.
+4. In **Round debrief**, compare your choices with the recommended actions. Open **Evidence and follow-up** to see what to check next. Use **View decision log** to reopen cited evidence. For a quick replay, approve the order change after citing the passing test for opening your own order. The debrief shows the cited test alongside the check that could have exposed the privacy problem.
+
+## Develop locally
+
+Run `npm ci` and `npm run dev` from the repository root. Open the localhost URL printed in the terminal. The page reloads when the React source or styles change. Run `npm run build` to refresh the offline demo file.
 
 ## Scope decisions
 

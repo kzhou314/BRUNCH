@@ -30,6 +30,8 @@ try {
     return [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family).sort();
   }), ['DM Sans', 'Fraunces']);
   assert.equal(await page.locator('.queue-row').count(), 8);
+  assert.equal(await page.getByText('Recommended action', { exact: false }).count(), 0);
+  assert.equal(await page.getByRole('button', { name: 'Record decision' }).isDisabled(), true);
   assert.equal(await page.locator('.queue-row').filter({ hasText: 'Merged' }).count(), 0);
   assert.equal(await page.getByText('A signed-in customer could see another customer’s order details', { exact: false }).count(), 0);
   await click('How it works');
@@ -55,7 +57,12 @@ try {
   await page.getByLabel('What are you still unsure about?').fill('None');
   await click('Record decision');
   await visible(page.getByRole('status').filter({ hasText: '#105 · Merged by Demo Dana' }));
+  await visible(page.getByRole('heading', { name: 'Simplify order page access' }));
+  await visible(page.getByRole('heading', { name: 'Decision recorded' }));
+  await click('Choose another change');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'queue-title');
 
+  await choose('Update the discount test');
   await click('Guided');
   await page.getByRole('checkbox', { name: /Cite shop\/checkout\/discount.test.ts.*removed/ }).check();
   await act('Request changes');
@@ -72,13 +79,20 @@ try {
   await visible(page.locator('.outcome').filter({ hasText: 'Update the discount test' }).getByText('Problem sent back'));
   await visible(page.locator('.outcome').filter({ hasText: 'Fix the checkout crash' }).getByText('Checkout is still blocked'));
   const waiting = page.getByRole('region', { name: 'Still awaiting review' });
+  const checkout = waiting.locator('.outcome').filter({ hasText: 'Fix the checkout crash' });
+  await visible(checkout.getByText('Recommended · Approve & merge', { exact: true }));
   await waiting.getByText('Refactor price calculations', { exact: true }).click();
   await visible(waiting.getByText(/can change what customers pay/));
   const privacyCase = page.locator('.outcome').filter({ hasText: 'Simplify order page access' });
-  await privacyCase.getByText('Evidence to look for').click();
+  await visible(privacyCase.getByText('Demo Dana chose Approve & merge.', { exact: false }));
+  await visible(privacyCase.getByRole('heading', { name: 'Recommended action Request changes' }));
+  await visible(privacyCase.getByText(/The change removes the ownership check/));
+  await visible(privacyCase.getByText('Customer can open their own order · Passed', { exact: true }));
   await visible(privacyCase.getByText('Cite the removed ownership check.', { exact: false }));
+  const receipts = page.locator('.outcome').filter({ hasText: 'Fix missing item details in receipts' });
+  await visible(receipts.getByRole('heading', { name: 'Recommended action Ask for information' }));
 
-  await click('Decision log');
+  await click('View decision log');
   assert.equal(await page.locator('.log-card').count(), 3);
   const approval = page.locator('.log-card').filter({ hasText: 'Simplify order page access' });
   await visible(approval.getByText('Demo Dana', { exact: true }));
@@ -96,7 +110,7 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Guided' }).getAttribute('aria-pressed'), 'true');
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await click('See all pull requests ↓');
+  await click('See all changes ↓');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'queue-title');
   await choose('Fix the checkout crash');
   await act('Approve & merge');

@@ -5,6 +5,7 @@
   "type": "module",
   "engines": { "node": ">=22.18" },
   "scripts": {
+    "dev": "node scripts/build.mjs --serve",
     "build": "tsc --noEmit && node scripts/build.mjs",
     "test": "node --test tests/gate.test.mjs",
     "test:browser": "node tests/browser.mjs"

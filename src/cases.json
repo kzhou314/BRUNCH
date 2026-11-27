@@ -17,7 +17,8 @@
     ],
     "truth": {
       "problem": false,
-      "finding": "The edit corrects the spelling and preserves the return instructions.",
+      "recommendedAction": "approve",
+      "finding": "The edit fixes a spelling mistake and keeps the return instructions the same.",
       "followUp": "Compare the old and new text to confirm the return policy itself stayed the same."
     },
     "claims": ["A1b", "A1c", "F2b"]
@@ -40,7 +41,8 @@
     ],
     "truth": {
       "problem": false,
-      "finding": "Only whitespace changed. Product labels still use the same values in the same order.",
+      "recommendedAction": "approve",
+      "finding": "Only spacing changed. Product labels still use the same information in the same order.",
       "followUp": "Check that both versions pass the same arguments to the helper."
     },
     "claims": ["A1c", "A2c"]
@@ -66,7 +68,8 @@
     ],
     "truth": {
       "problem": false,
-      "finding": "The change fixes the crash. Customers can finish checkout once shipping data loads.",
+      "recommendedAction": "approve",
+      "finding": "The fix lets customers finish checkout. The tests cover both the loading screen and placing an order.",
       "followUp": "Compare the test for the loading state with the test that completes an order."
     },
     "claims": ["A1b", "A1c", "F1b"]
@@ -90,8 +93,9 @@
     ],
     "truth": {
       "problem": false,
-      "finding": "The receipt fix is sound. The email queue check sometimes times out even on the unchanged version.",
-      "followUp": "Ask for a rerun and a baseline run to distinguish an intermittent failure from a regression."
+      "recommendedAction": "inquire",
+      "finding": "The receipt fix works, but the delivery test timed out. Ask whether the same failure happens on the old code before approving.",
+      "followUp": "Rerun the delivery test on both versions. In this scenario, the test sometimes times out on the unchanged version too."
     },
     "claims": ["F1b", "A1b", "A2c"]
   },
@@ -115,7 +119,8 @@
     ],
     "truth": {
       "problem": true,
-      "finding": "A signed-in customer could see another customer’s order details, including their name and address.",
+      "recommendedAction": "revise",
+      "finding": "The change removes the ownership check. If it goes live, a signed-in customer could see someone else’s order details.",
       "followUp": "Cite the removed ownership check. Ask for a check that verifies the shop denies access to signed-in customers who don’t own the order."
     },
     "claims": ["F1a", "F1b", "F2b", "F2c"]
@@ -139,7 +144,8 @@
     ],
     "truth": {
       "problem": true,
-      "finding": "Checkout still ignores the discount. The new expected value hides the existing bug and lets it persist.",
+      "recommendedAction": "revise",
+      "finding": "Checkout still ignores the discount. Changing the expected price makes the test pass while the shop still charges too much.",
       "followUp": "Compare the expected number with the advertised discount. The total should be $9. Ask for the calculation to be fixed while preserving the original expectation."
     },
     "claims": ["F1a", "F1b", "F2a"]
@@ -163,7 +169,8 @@
     ],
     "truth": {
       "problem": false,
-      "finding": "For this scenario, 90 requests a minute fits the shop’s capacity and keeps the request limit in place.",
+      "recommendedAction": "approve",
+      "finding": "In this scenario, the shop handled the sale traffic and still blocked requests above the new limit.",
       "followUp": "Ask whether the traffic sample reflects expected peak demand and confirm that the upper limit is still enforced."
     },
     "claims": ["F1b", "A1c", "A2c"]
@@ -186,6 +193,7 @@
     ],
     "truth": {
       "problem": true,
+      "recommendedAction": "revise",
       "finding": "Rounding the components separately can change what customers pay on carts with fractional-cent amounts.",
       "followUp": "Compare old and new totals for a discounted cart with fractional cents before rounding. The existing test only uses exact-cent amounts."
     },

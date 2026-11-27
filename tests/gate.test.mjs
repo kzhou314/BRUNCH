@@ -19,11 +19,14 @@ function approvalFor(change) {
     : { ...emptyDraft, action: 'approve' };
 }
 
-test('the eight fixtures cover the four written rules, with concrete evidence targets', () => {
+test('the eight fixtures have concrete flag targets and a recommended decision for the debrief', () => {
   assert.equal(changes.length, 8);
   assert.deepEqual(queue.map(({ id }) => id), [105, 106, 107, 104, 103, 101, 102, 108]);
   assert.deepEqual(changes.filter(({ truth }) => truth.problem).map(({ id }) => id), [105, 106, 108]);
   assert.deepEqual(changes.filter(({ urgency }) => urgency).map(({ id }) => id), [103]);
+  assert.deepEqual(changes.map(({ truth }) => truth.recommendedAction), [
+    'approve', 'approve', 'approve', 'inquire', 'revise', 'revise', 'approve', 'revise',
+  ]);
 
   for (const change of changes) {
     const evidence = evidenceFor(change);

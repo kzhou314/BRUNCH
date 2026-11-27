@@ -72,7 +72,7 @@ function Queue({
 
   return (
     <aside className="queue" aria-labelledby="queue-title">
-      <h2 id="queue-title" tabIndex={-1}>Pull requests</h2>
+      <h2 id="queue-title" tabIndex={-1}>Choose a change</h2>
       <h3 className="queue-group">Flagged for attention</h3>
       <ul>{rows(flagged)}</ul>
       <h3 className="queue-group">Other changes</h3>
@@ -92,7 +92,7 @@ function ViewControl({ view, onView }: { view: View; onView: (view: View) => voi
 }
 
 function Review({
-  change, record, view, onView, draft, onDraft, onSubmit, error, closed, highlighted,
+  change, record, view, onView, draft, onDraft, onSubmit, onChooseNext, error, closed, highlighted,
 }: {
   change: Change;
   record?: Decision;
@@ -101,6 +101,7 @@ function Review({
   draft: Draft;
   onDraft: (draft: Draft) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onChooseNext: () => void;
   error: string;
   closed: boolean;
   highlighted: string;
@@ -130,9 +131,8 @@ function Review({
           <ViewControl view={view} onView={onView} />
         </div>
         <p className="request">{change.request}</p>
-        {(record || change.urgency) && <div className="review-status">
-          {record && <ActionStatus record={record} />}
-          {change.urgency && record?.action !== 'approve' && <Badge tone="amber">Urgent · Checkout blocked</Badge>}
+        {change.urgency && record?.action !== 'approve' && <div className="review-status">
+          <Badge tone="amber">Urgent · Checkout blocked</Badge>
         </div>}
       </header>
 
@@ -146,7 +146,9 @@ function Review({
               </div>
             ))}
           </section>
-        ) : <p className="no-flag">No rule matched</p>}
+        ) : <p className="no-flag">No flags for this change</p>}
+
+        {!locked && <p className="evidence-tip">Tick any line or test you checked to cite it in your decision.</p>}
 
         <section className="evidence-section" aria-labelledby="checks-title">
           <h3 id="checks-title">Test results</h3>
@@ -190,15 +192,17 @@ function Review({
             </div>
           ))}
         </section>
-
       </div>
 
       {record ? (
         <div className="recorded-review">
-          <h3>Decision by {record.actor.name}</h3>
-          <p>{actions[record.action].status} in {viewNames[record.view].toLowerCase()} view.</p>
-          {record.note && <p className="saved-note">{record.note}</p>}
-          {record.uncertainty && <p className="saved-note"><strong>Uncertainty</strong> · {record.uncertainty}</p>}
+          <div>
+            <h3 id="recorded-title" tabIndex={-1}>Decision recorded</h3>
+            <p>{actions[record.action].status} by {record.actor.name}.</p>
+            {record.note && <p className="saved-note">{record.note}</p>}
+            {record.uncertainty && <p className="saved-note"><strong>Uncertainty</strong> · {record.uncertainty}</p>}
+          </div>
+          {!closed && <button type="button" className="button" onClick={onChooseNext}>Choose another change</button>}
         </div>
       ) : closed ? <p className="recorded-review">The round ended before this change received a decision.</p> : (
         <form className="decision-form" onSubmit={onSubmit}>
@@ -206,11 +210,6 @@ function Review({
             <h3>Make a decision</h3>
             <span className="citation-count" aria-live="polite">{selected.length > 0 && `${selected.length} cited`}</span>
           </div>
-          {view === 'guided' && flags.length > 0 && (
-            <p className="section-description">
-              To approve, select a line or test above and explain what you checked.
-            </p>
-          )}
           <fieldset className="choices">
             <legend className="sr-only">Review decision</legend>
             {(Object.keys(actions) as Action[]).map((action) => (
@@ -222,7 +221,11 @@ function Review({
           </fieldset>
           {draft.action && (
             <div className="note-fields">
-              {isFlaggedApproval && view === 'compact' && <p className="section-description">Cite a line or check above. Both fields are required.</p>}
+              {draft.action === 'approve' && <p className="section-description">
+                {isFlaggedApproval
+                  ? 'To approve this flagged change, cite a line or test and fill in both fields.'
+                  : 'Recording this approval sends the change live in the practice shop.'}
+              </p>}
               <label htmlFor="review-note">
                 {draft.action === 'inquire' ? 'What information would help?' : isFlaggedApproval ? 'What did you check, and why approve?' : 'Decision note'}
                 {!isFlaggedApproval && <span className="subtle"> · Optional</span>}
@@ -240,7 +243,7 @@ function Review({
           )}
           <div className="form-footer">
             <span className="form-error" role="alert">{error}</span>
-            <button type="submit" className="button primary">Record decision</button>
+            <button type="submit" className="button primary" disabled={!draft.action}>Record decision</button>
           </div>
         </form>
       )}
@@ -317,12 +320,19 @@ function Debrief({ records }: { records: readonly Decision[] }) {
                 <h3>{change.title}</h3>
                 <Badge tone={outcome.tone}>{outcome.label}</Badge>
               </div>
-              <p><strong>{outcome.consequence}</strong> {change.truth.finding}</p>
-              <details>
-                <summary>Evidence to look for</summary>
-                <p>{change.truth.followUp}</p>
+              <p>{record.actor.name} chose <strong>{actions[record.action].label}</strong>. {outcome.consequence}</p>
+              <div className="recommendation">
+                <h4>Recommended action <strong>{actions[change.truth.recommendedAction].label}</strong></h4>
+                <p>{change.truth.finding}</p>
+              </div>
+              <details open={record.action === 'approve' && change.truth.problem ? true : undefined}>
+                <summary>Evidence and follow-up</summary>
+                {record.evidence.length > 0 && <div className="cited-summary">
+                  <strong>You cited</strong>
+                  <ul>{record.evidence.map((item) => <li key={item.id}>{item.label}</li>)}</ul>
+                </div>}
+                <p><strong>What to check</strong> · {change.truth.followUp}</p>
               </details>
-              <p className="outcome-actor">Reviewed by {record.actor.name}</p>
             </article>
           );
         })}
@@ -334,11 +344,12 @@ function Debrief({ records }: { records: readonly Decision[] }) {
             <li className="outcome waiting-outcome" key={change.id}>
               <details>
                 <summary>
-                  {change.title}
-                  {change.urgency && <small>Checkout is still blocked</small>}
+                  <span>{change.title}</span>
+                  <small className="waiting-action">Recommended · {actions[change.truth.recommendedAction].label}</small>
+                  {change.urgency && <small className="waiting-urgency">Checkout is still blocked</small>}
                 </summary>
                 <p>{change.truth.finding}</p>
-                <p><strong>Evidence to look for</strong> · {change.truth.followUp}</p>
+                <p><strong>What to check</strong> · {change.truth.followUp}</p>
               </details>
             </li>
           ))}
@@ -379,6 +390,10 @@ function App() {
     requestAnimationFrame(() => document.getElementById('change-title')?.focus());
   }
 
+  function focusQueue() {
+    document.getElementById('queue-title')?.focus();
+  }
+
   function openCitation(caseId: number, target: string) {
     setCurrent(caseId);
     setError('');
@@ -404,8 +419,7 @@ function App() {
     if (next.length === decisionLimit) {
       navigate('debrief');
     } else {
-      const nextChange = queue.find((item) => !next.some((decision) => decision.caseId === item.id));
-      if (nextChange) chooseCase(nextChange.id);
+      requestAnimationFrame(() => document.getElementById('recorded-title')?.focus());
     }
   }
 
@@ -441,7 +455,7 @@ function App() {
               ? 'Choose three AI-written changes for a fictional shop. Every change needs human approval.'
               : page === 'log'
                 ? 'See who made each decision, what they cited, and what they were still unsure about.'
-                : 'See what went live, what’s still waiting, and what the tests missed.'}</p>
+                : 'See what happened and what we recommend for each change in this round.'}</p>
           </div>
           {!closed && page === 'review' && (
             <div className="round-panel">
@@ -452,16 +466,19 @@ function App() {
               </div>
             </div>
           )}
-          {page === 'debrief' && <button className="button primary" onClick={replay}>Play again</button>}
+          {page === 'debrief' && <div className="intro-actions">
+            <button className="button" onClick={replay}>Play again</button>
+            <button className="button primary" onClick={() => navigate('log')}>View decision log</button>
+          </div>}
           {closed && page === 'review' && <button className="button" onClick={() => navigate('debrief')}>Back to debrief</button>}
         </div>
         <div className="sr-only" role="status">{announcement}</div>
         {page === 'review' && (
           <div className="workspace">
-            <button type="button" className="text-button mobile-queue-button" onClick={() => document.getElementById('queue-title')?.focus()}>See all pull requests ↓</button>
+            <button type="button" className="text-button mobile-queue-button" onClick={focusQueue}>See all changes ↓</button>
             <Review change={change} record={record} view={view} onView={setView} draft={draft}
               onDraft={(next) => { setDrafts((previous) => ({ ...previous, [current]: next })); setError(''); }}
-              onSubmit={saveDecision} error={error} closed={closed} highlighted={highlighted} />
+              onSubmit={saveDecision} onChooseNext={focusQueue} error={error} closed={closed} highlighted={highlighted} />
             <Queue current={current} records={records} onChoose={chooseCase} />
           </div>
         )}
