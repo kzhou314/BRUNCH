@@ -73,6 +73,7 @@ try {
   await visible(happened.getByText('The changed test now accepts the $10 charge. Checkout still ignores the discount.', { exact: true }));
   await visible(happened.getByText(/met every requirement.*can’t show that the review was enough/));
   await visible(happened.getByText(/Reviewed by.*Priya/));
+  await visible(happened.getByText(/couldn’t make the decision.*whether or not they looked closely/));
   await click('Next: Marcus');
   assert.equal(await step(), '3Marcus');
   assert.equal(await page.getByRole('button', { name: 'Compact' }).getAttribute('aria-pressed'), 'true');
@@ -81,7 +82,7 @@ try {
   await page.getByRole('radio', { name: 'Request changes' }).check();
   await click('Submit review');
   await visible(happened.getByText(/working change was sent back.*still blocked at checkout/));
-  await visible(happened.getByText(/Guided view added a plain-language explanation/));
+  await visible(happened.getByText(/while a fix waits, customers wait.*Guided view added a plain-language explanation/));
   await click('Next: Dana');
   assert.equal(await page.getByRole('button', { name: 'Guided' }).getAttribute('aria-pressed'), 'true');
   assert.equal(await page.getByText(/passing-test leak/i).count(), 0);

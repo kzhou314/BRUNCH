@@ -9,7 +9,7 @@ const stops = [
   {
     caseId: 106, reviewer: 'Priya', scenario: 'Discount test update', view: 'guided',
     situation: 'You’re a junior developer with a long review queue. You usually approve quickly when the checks pass.',
-    after: () => 'The flag pointed to the edited test. Approving a flagged change requires a citation, an explanation, and any remaining uncertainty.',
+    after: () => 'The flag pointed to the edited test. Approving a flagged change requires a citation, an explanation, and any remaining uncertainty. It couldn’t make the decision: a reviewer can still approve, whether or not they looked closely.',
   },
   {
     caseId: 103, reviewer: 'Marcus', scenario: 'Urgent checkout fix', view: 'compact',
@@ -18,7 +18,7 @@ const stops = [
       const guidance = view === 'compact'
         ? 'Compact view showed the evidence with less guidance.'
         : 'Guided view added a plain-language explanation of the diff.';
-      return `${guidance} Both views require a named reviewer and evidence for flagged approvals.`;
+      return `Caution has a cost too: while a fix waits, customers wait. ${guidance} Both views require a named reviewer and evidence for flagged approvals.`;
     },
   },
   {
