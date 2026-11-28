@@ -132,7 +132,7 @@ function EvidenceTabs({
 
 export function Review({
   change, record, view, onView, section, onSection, draft, onDraft, onSubmit, onChooseNext,
-  onEvidence, error, closed, highlighted,
+  onEvidence, error, closed, highlighted, headingLevel: Title = 'h1',
 }: {
   change: Change;
   record?: Decision;
@@ -143,11 +143,12 @@ export function Review({
   draft: Draft;
   onDraft: (draft: Draft) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  onChooseNext: () => void;
+  onChooseNext?: () => void;
   onEvidence: (id: string) => void;
   error: string;
   closed: boolean;
   highlighted: string;
+  headingLevel?: 'h1' | 'h2';
 }) {
   const flags = flagsFor(change);
   const evidence = evidenceFor(change);
@@ -164,7 +165,7 @@ export function Review({
     <article className="review" aria-labelledby="change-title">
       <header className="review-top">
         <div className="case-heading">
-          <h1 id="change-title" tabIndex={-1}>{change.title} <span className="pr-number">#{change.id}</span></h1>
+          <Title id="change-title" tabIndex={-1}>{change.title} <span className="pr-number">#{change.id}</span></Title>
           <ViewControl view={view} onView={onView} />
         </div>
         <div className="review-status">
@@ -265,7 +266,7 @@ export function Review({
             {record.note && <p className="saved-note">{record.note}</p>}
             {record.uncertainty && <p className="saved-note"><strong>Uncertainty</strong> · {record.uncertainty}</p>}
           </div>
-          {!closed && <button type="button" className="button" onClick={onChooseNext}>Choose another change</button>}
+          {!closed && onChooseNext && <button type="button" className="button" onClick={onChooseNext}>Choose another change</button>}
         </div>
       ) : closed ? <p className="panel recorded-review">The round ended before this change received a decision.</p> : (
         <form className="panel decision-form" aria-labelledby="review-form-title" onSubmit={onSubmit}>

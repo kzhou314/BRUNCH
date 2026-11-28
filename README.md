@@ -8,9 +8,22 @@ Coding agents can inspect files, edit code, and run tests. Passing tests does no
 
 1. Download [Brunch.html](./Brunch.html) from GitHub using **Download raw file**, or find it in your extracted checkout.
 2. Open the downloaded HTML file in a modern browser. The file contains the application, synthetic cases, styles, and fonts; it does not require an API, account, or network connection.
-3. Use **Play again** after the debrief, or reload the page, to reset. Decisions, draft notes, and the simulated reviewer name are session-local. Use a fictional name.
+3. The landing page offers two modes: **Guided demo** and **Explore Brunch**. Click **Brunch** in the header to return to it at any time.
+4. To reset, use **Restart demo** in the guided demo, **Play again** after the Explore debrief, or reload the page. Decisions, draft notes, and the simulated reviewer name are session-local. Use a fictional name.
 
-### Two-minute independent walkthrough
+### Guided demo (about 3–5 minutes)
+
+For visitors new to software engineering. A progress bar shows five steps; **Restart demo** and **Explore Brunch** are always available. Each decision is the visitor’s own; nothing is preselected or graded.
+
+1. **The problem.** What a coding agent and a pull request are, and why passing tests aren’t enough. Choose **Start with Priya**.
+2. **Priya, the rubber stamp** (#106, Guided view). An agent edited a failing test so it passes. Brunch flags the edited test. Decide; a flagged approval still needs a citation, explanation and uncertainty. **What happened** shows the consequence and **Brunch’s part**. To see CT3 map 1, approve after citing the passing check: the debrief says your record met every requirement and the wrong price still went live.
+3. **Marcus, the gatekeeper** (#103, opens in Compact view). Customers are blocked at checkout. Sending back a working fix leaves them blocked; Compact drops explanations but not the approval rules (CT3 map 2).
+4. **Dana, the passing-test leak** (#105, Guided view). Both checks pass; **View evidence** jumps to the removed ownership check. After the decision, the scripted cross-customer check the PR didn’t include appears, labeled as not written or run by Brunch.
+5. **What it shows.** Your three decisions beside the suggested reviews, the two argument-map conclusions, and Brunch’s limits. Choose **Restart demo** for the next group or **Explore all eight changes**.
+
+Guided demo decisions are separate from Explore; leaving or restarting the demo clears them.
+
+### Explore Brunch: two-minute independent walkthrough
 
 You have a three-decision practice round across eight pull requests (PRs). A PR is a proposed change to shared code. Every change starts open; the five not reviewed in a round remain open. This time-pressure exercise is a teaching choice, not a real-world review policy.
 
@@ -56,7 +69,8 @@ npm run test:browser
 | --- | --- |
 | `src/gate.ts` | Types, fixture loading, rule flags, queue order, approval validation, consequences |
 | `src/cases.json` | Eight synthetic PRs, visible evidence and hidden truth |
-| `src/main.tsx` | Session state, review submission, navigation, decision log, help, replay |
+| `src/main.tsx` | Landing page, mode switching, Explore session state, review submission, navigation, decision log, help, replay |
+| `src/GuidedDemo.tsx` | Guided demo steps (Priya #106, Marcus #103, Dana #105) on the shared fixtures, `decide`, `Review`, and debrief rows |
 | `src/PullRequests.tsx` | Queue, tabs, evidence selection, guided/compact presentation, review form |
 | `src/Debrief.tsx` | Actual simulated outcomes and case-specific feedback |
 | `src/review-ui.tsx`, `src/styles.css` | Shared labels and UI styling |

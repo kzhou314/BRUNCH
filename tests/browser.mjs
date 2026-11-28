@@ -29,7 +29,62 @@ try {
   };
 
   await page.goto(url);
+  await visible(page.getByRole('heading', { name: 'Who should approve AI-written code?' }));
+
+  // Guided demo: three persona stops on the shared fixtures and decision engine.
+  const step = () => page.locator('.guide-progress li[aria-current="step"]').textContent();
+  await click('Start guided demo');
+  assert.equal(await step(), '1The problem');
+  await click('Start with Priya');
+  assert.equal(await step(), '2Priya');
+  await visible(page.getByRole('heading', { name: 'You’re reviewing as Priya' }));
+  assert.equal(await page.getByRole('button', { name: 'Guided' }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.getByText('What happened', { exact: true }).count(), 0);
+  assert.equal(await page.getByText(/accept the wrong price/).count(), 0);
+  await page.getByRole('radio', { name: 'Approve & merge' }).check();
+  await click('Submit review');
+  await visible(page.getByRole('alert').filter({ hasText: 'Select a code line or test result as evidence.' }));
+  await page.getByRole('checkbox', { name: /Cite Discount total matches expectation/ }).check();
+  await page.getByLabel('What did you check, and why approve?').fill('The check passes.');
+  await page.getByLabel('What are you still unsure about?').fill('None');
+  await click('Restart demo');
+  assert.equal(await step(), '1The problem');
+  await click('Start with Priya');
+  assert.equal(await page.getByRole('checkbox', { name: /Cite Discount total matches expectation/ }).isChecked(), false);
+  await page.getByRole('checkbox', { name: /Cite Discount total matches expectation/ }).check();
+  await page.getByRole('radio', { name: 'Approve & merge' }).check();
+  await page.getByLabel('What did you check, and why approve?').fill('The check passes.');
+  await page.getByLabel('What are you still unsure about?').fill('None');
+  await click('Submit review');
+  const happened = page.locator('.guide-outcome');
+  await visible(happened.getByText('Problem went live', { exact: true }));
+  await visible(happened.getByText(/met every requirement.*still went live/));
+  await visible(happened.getByText(/Reviewed by Priya/));
+  await click('Next: Marcus');
+  assert.equal(await step(), '3Marcus');
+  assert.equal(await page.getByRole('button', { name: 'Compact' }).getAttribute('aria-pressed'), 'true');
+  await visible(page.getByText('Urgent · Checkout blocked', { exact: true }));
+  await page.getByRole('radio', { name: 'Request changes' }).check();
+  await click('Submit review');
+  await visible(happened.getByText(/working change was sent back.*still blocked at checkout/));
+  await click('Next: Dana');
+  assert.equal(await page.getByRole('button', { name: 'Guided' }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.getByText('Signed-in customer opens someone else’s order', { exact: false }).count(), 0);
+  await click('View evidence');
+  await page.waitForFunction(() => document.activeElement.id === 'evidence-order-owner');
+  await page.getByRole('radio', { name: 'Ask for information' }).check();
+  await click('Submit review');
+  await visible(happened.getByText('Signed-in customer opens someone else’s order', { exact: false }));
+  await click('See what it shows');
+  assert.equal(await step(), '5What it shows');
+  assert.equal(await page.locator('.guide .outcome').count(), 3);
+  await visible(page.getByRole('heading', { name: 'Records make decisions traceable, not careful' }));
+  await visible(page.getByRole('heading', { name: 'Experts can skip guidance, not accountability' }));
+  await visible(page.getByRole('heading', { name: 'What Brunch did and didn’t do' }));
+  await click('Explore all eight changes');
+
   await visible(page.getByRole('heading', { name: 'Pull requests', exact: true }));
+  await visible(page.getByText('0 of 3'));
   assert.deepEqual(await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family).sort();
@@ -208,7 +263,7 @@ try {
   assert.equal(await unreviewedPricing.getByText(/fractional-cent/).count(), 0);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(problems, []);
-  console.log('Two offline rounds passed, including queue filters, evidence tabs, review submission, decision history, and mobile layout.');
+  console.log('Guided demo and two offline Explore rounds passed, including queue filters, evidence tabs, review submission, decision history, and mobile layout.');
 } finally {
   await browser.close();
 }

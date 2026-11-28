@@ -7,8 +7,33 @@ import {
 import { Queue, Review, type EvidenceSection } from './PullRequests.tsx';
 import { viewNames } from './review-ui.tsx';
 import { Debrief } from './Debrief.tsx';
+import { GuidedDemo } from './GuidedDemo.tsx';
 
 type Page = 'queue' | 'review' | 'log' | 'debrief';
+type Mode = 'landing' | 'guided' | 'explore';
+
+function Landing({ onGuided, onExplore }: { onGuided: () => void; onExplore: () => void }) {
+  return (
+    <section className="landing" aria-labelledby="page-title">
+      <h1 id="page-title" tabIndex={-1}>Who should approve AI-written code?</h1>
+      <p className="landing-lede">AI coding agents now propose changes to shared code. Brunch is a practice workspace where a person reviews those changes for a fictional online shop, decides what goes live, and sees the consequences.</p>
+      <div className="landing-options">
+        <article className="panel landing-option">
+          <h2>Guided demo</h2>
+          <p className="subtle">About 3–5 minutes · No coding experience needed</p>
+          <p>Step into the seats of three reviewers, Priya, Marcus, and Dana. Make each call yourself and see what happens.</p>
+          <button type="button" className="button primary" onClick={onGuided}>Start guided demo</button>
+        </article>
+        <article className="panel landing-option">
+          <h2>Explore Brunch</h2>
+          <p className="subtle">Open-ended · For reviewers who want the full workspace</p>
+          <p>Choose three of eight AI-written pull requests to review, switch between Guided and Compact views, and read the decision log and debrief.</p>
+          <button type="button" className="button" onClick={onExplore}>Explore Brunch</button>
+        </article>
+      </div>
+    </section>
+  );
+}
 
 const reviewActivity = {
   approve: { label: 'approved and merged', marker: '✓' },
@@ -23,7 +48,7 @@ function Help({ dialogRef }: { dialogRef: React.RefObject<HTMLDialogElement | nu
         <h2 id="help-title">How Brunch works</h2>
         <form method="dialog"><button className="button" autoFocus>Close</button></form>
       </div>
-      <p>Choose three changes to review for a fictional shop. A change goes live when you approve it. After your third decision, see what each change would do.</p>
+      <p>Review AI-written changes for a fictional shop. A change goes live only when a person approves it. The guided demo walks through three reviewers’ decisions; Explore Brunch lets you choose three of eight changes and then shows what each decision did.</p>
       <h3>Why Brunch flags a change</h3>
       <ul>
         {Object.values(rules).map((rule) => <li key={rule.label}><strong>{rule.label}.</strong> {rule.explanation}</li>)}
@@ -123,6 +148,8 @@ function DecisionLog({
 }
 
 function App() {
+  const [mode, setMode] = useState<Mode>('landing');
+  const [guidedRun, setGuidedRun] = useState(0);
   const [page, setPage] = useState<Page>('queue');
   const [view, setView] = useState<View>('guided');
   const [current, setCurrent] = useState(queue[0].id);
@@ -144,6 +171,15 @@ function App() {
     setPage(next);
     requestAnimationFrame(() => {
       document.getElementById('page-title')?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function enter(next: Mode) {
+    if (next === 'guided') setGuidedRun((run) => run + 1);
+    setMode(next);
+    requestAnimationFrame(() => {
+      document.getElementById(next === 'guided' ? 'guide-step-title' : 'page-title')?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     });
   }
@@ -220,16 +256,20 @@ function App() {
     <>
       <header className="site-header">
         <div className="site-inner">
-          <button className="brand" onClick={() => navigate(closed ? 'debrief' : 'queue')} aria-label="Brunch practice workspace">Brunch</button>
-          <nav aria-label="Workspace">
+          <button className="brand" onClick={() => enter('landing')} aria-label="Brunch home">Brunch</button>
+          {mode === 'guided' && <span className="mode-label">Guided demo</span>}
+          {mode === 'explore' && <nav aria-label="Workspace">
             <button className="nav-button" aria-current={page === 'queue' || page === 'review' ? 'page' : undefined} onClick={() => navigate('queue')}>Pull requests</button>
             <button className="nav-button" aria-current={page === 'log' ? 'page' : undefined} onClick={() => navigate('log')}>Decision log</button>
             {closed && <button className="nav-button" aria-current={page === 'debrief' ? 'page' : undefined} onClick={() => navigate('debrief')}>Debrief</button>}
-          </nav>
+          </nav>}
           <button className="nav-button help-button" onClick={() => help.current?.showModal()}>How it works</button>
         </div>
       </header>
       <main className="container">
+        {mode === 'landing' && <Landing onGuided={() => enter('guided')} onExplore={() => enter('explore')} />}
+        {mode === 'guided' && <GuidedDemo key={guidedRun} onRestart={() => enter('guided')} onExplore={() => enter('explore')} />}
+        {mode === 'explore' && <>
         {page !== 'review' && <div className="intro">
           <div>
             <h1 id="page-title" tabIndex={-1}>{page === 'queue' ? 'Pull requests' : page === 'log' ? 'Decision log' : 'Round debrief'}</h1>
@@ -265,6 +305,7 @@ function App() {
         )}
         {page === 'log' && <DecisionLog records={records} onEvidence={openCitation} onReview={chooseCase} onReturn={() => navigate('queue')} />}
         {page === 'debrief' && <Debrief records={records} onEvidence={openCitation} />}
+        </>}
         <footer className="footer"><span>Brunch · EPIC Group 4</span><span>Progress resets when you reload</span></footer>
       </main>
       <Help dialogRef={help} />

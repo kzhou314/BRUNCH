@@ -9,7 +9,7 @@ type CaseResult = {
   outcome: ReturnType<typeof outcomeFor>;
 };
 
-function ResultRow({
+export function ResultRow({
   change, record, outcome, initiallyOpen, onEvidence,
 }: CaseResult & {
   initiallyOpen?: boolean;
@@ -77,6 +77,20 @@ function ResultRow({
   );
 }
 
+export function Limits() {
+  return (
+    <section className="panel limits" aria-labelledby="limits-title">
+      <h2 id="limits-title">What Brunch did and didn’t do</h2>
+      <ul>
+        <li>Every merge needed your approval. No flag, check, or deadline could approve a change for you.</li>
+        <li>Flags pointed to code worth a closer look. They didn’t decide whether a change was safe, and no flag didn’t mean safe.</li>
+        <li>Your record shows what you cited and why. It makes a decision traceable, not correct.</li>
+        <li>These are scripted cases for a fictional shop. They show how a decision leads to a consequence, not how often real reviews go wrong.</li>
+      </ul>
+    </section>
+  );
+}
+
 export function Debrief({
   records, onEvidence,
 }: {
@@ -135,15 +149,7 @@ export function Debrief({
         </section>
       </section>
 
-      <section className="panel limits" aria-labelledby="limits-title">
-        <h2 id="limits-title">What Brunch did and didn’t do</h2>
-        <ul>
-          <li>Every merge in this round needed your approval. No flag, check, or deadline could approve a change for you.</li>
-          <li>Flags pointed to code worth a closer look. They didn’t decide whether a change was safe, and no flag didn’t mean safe.</li>
-          <li>Your record shows what you cited and why. It makes a decision traceable, not correct.</li>
-          <li>These are scripted cases for a fictional shop. They show how a decision leads to a consequence, not how often real reviews go wrong.</li>
-        </ul>
-      </section>
+      <Limits />
     </div>
   );
 }

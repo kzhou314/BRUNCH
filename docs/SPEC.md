@@ -11,6 +11,8 @@ The November 13 submitted CT3 note supersedes the earlier two-policy comparison.
 5. Three submitted decisions complete a short practice round; other PRs remain open. The debrief shows reviewed cases' scripted outcomes and suggested reviews. Do not expose hidden truth or suggested decisions on the predecision screen, or award speed, points or rank. Counts are descriptive. Replay resets the session. The round cap is an exercise parameter, not a merge policy; a longer round is optional future work, not a CT3 requirement.
 6. Keep the original eight synthetic cases and local fixtures. No real GitHub integration, model API, vulnerability classifier, automated test generation, or new backend. #105 and #108 carry a debrief-only `truth.missingCheck`: the check the PR did not include, with a scripted result. It is shown only after the case is reviewed, labeled “Scripted result for this scenario. Brunch didn’t write or run it.” It never appears among the PR’s checks, flags or citable evidence.
 
+7. The landing page offers **Guided demo** and **Explore Brunch**. The guided demo seats the visitor in each workshop persona’s place on an existing fixture (Priya #106, Marcus #103 in Compact view, Dana #105). It uses the same `decide`, `Review` component, `outcomeFor`/`lessonFor` and debrief rows, with its own session state. It shows no truth before a decision, does not preselect actions, and ends with both CT3 map conclusions and the limits panel. It has a progress indicator, restart and exit to Explore.
+
 ## Fixture traceability (developer/debrief only)
 
 Claim IDs are transcribed from `src/cases.json` and the original repository README. They refer to the Tech Review enhanced argument map. Do not use the truth column in the review queue.

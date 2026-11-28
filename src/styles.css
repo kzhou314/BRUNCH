@@ -273,8 +273,45 @@ summary { color: var(--blue); font-size: .87rem; font-weight: 650; cursor: point
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; padding: 22px 0; color: var(--muted); font-size: .76rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+.mode-label { color: var(--muted); font-size: .88rem; font-weight: 650; }
+
+.landing { padding: 44px 0 12px; }
+.landing-lede { max-width: 700px; margin-top: 12px; color: var(--muted); font-size: 1.04rem; }
+.landing-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.landing-option { display: flex; flex-direction: column; align-items: start; gap: 8px; padding: 22px; }
+.landing-option h2 { font: 650 1.5rem/1.2 var(--headline); letter-spacing: -.02em; }
+.landing-option p { color: var(--muted); font-size: .93rem; }
+.landing-option .subtle { font-size: .82rem; font-weight: 600; }
+.landing-option .button { margin-top: auto; }
+
+.guide { display: grid; gap: 16px; padding-top: 20px; }
+.guide-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.guide-progress { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .84rem; font-weight: 620; }
+.guide-progress li { display: flex; align-items: center; gap: 6px; }
+.guide-progress span { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--stroke); border-radius: 50%; background: var(--panel); font-size: .75rem; }
+.guide-progress li.done span { border-color: var(--green); color: var(--green); }
+.guide-progress li[aria-current] { color: var(--ink); }
+.guide-progress li[aria-current] span { border-color: var(--ink); background: var(--ink); color: var(--panel); }
+.guide-actions, .guide-next { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide-next { justify-content: end; }
+.guide-card, .guide-outcome { display: grid; gap: 10px; padding: 18px 22px; }
+.guide-card h1 { font: 650 clamp(1.8rem, 3.2vw, 2.5rem)/1.12 var(--headline); letter-spacing: -.03em; }
+.guide-card > p { max-width: 75ch; color: var(--muted); }
+.guide-card > p strong { color: var(--ink); }
+.guide-kicker { color: var(--rust) !important; font-size: .82rem; font-weight: 700; }
+.guide h2 { font: 650 1.2rem/1.25 var(--headline); }
+.guide ul.result-group { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--stroke); }
+.guide-after { color: var(--muted); font-size: .92rem; }
+.guide-after strong { color: var(--ink); }
+.guide-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+.guide-maps h3 { font-size: .95rem; font-weight: 700; }
+.guide-maps p { margin-top: 3px; color: var(--muted); font-size: .9rem; }
+.guide .review-top { padding-top: 4px; }
+.guide .case-heading h2 { font: 650 clamp(1.5rem, 2.6vw, 2.1rem)/1.15 var(--headline); letter-spacing: -.03em; }
+
 @media (min-width: 681px) {
   .result-row small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .guide .result-row small { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
 
 @media (max-width: 800px) {
@@ -302,6 +339,10 @@ summary { color: var(--blue); font-size: .87rem; font-weight: 650; cursor: point
   .result-row .result-unavailable { display: none; }
   .outcome-detail { padding-inline: 29px 11px; }
   .primer ol { grid-template-columns: 1fr; }
+  .landing { padding-top: 24px; }
+  .landing-options, .guide-maps { grid-template-columns: 1fr; }
+  .guide-card, .guide-outcome { padding: 14px; }
+  .mode-label { display: none; }
   .queue-toolbar { padding-inline: 10px; }
   .queue-group { padding-inline: 13px; }
   .queue-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title arrow" "labels checks"; padding-inline: 13px; gap: 5px 8px; }

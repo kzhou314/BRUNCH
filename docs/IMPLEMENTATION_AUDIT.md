@@ -61,6 +61,10 @@ Branch `final-demo-polish`, based on `c258f39`. Runtime: Node 24.21.0, npm 12.0.
 - The CT3 map 1 lesson (a complete record ≠ an adequate review) was only in the README. The debrief now states it when a flagged harmful change is approved with all required fields, and states “no flag … didn’t mean safe” when an unflagged harmful change is approved (`lessonFor` in `gate.ts`).
 - The debrief ends with **What Brunch did and didn’t do**: human authority, flags as cues, traceability not correctness, and synthetic scope.
 
+### Guided demo mode
+
+The landing page offers **Guided demo** and **Explore Brunch**. `src/GuidedDemo.tsx` is a five-step controller (problem, Priya #106, Marcus #103, Dana #105, takeaways) that reuses `decide`, `Review`, `ResultRow`, `outcomeFor`/`lessonFor` and `Limits`; it adds no decision logic. Persona-to-fixture mapping is our choice based on the workshop personas in SPEC.md: Priya on a green test that accepts a wrong price, Marcus on an urgent harmless fix, and Dana on the passing-test privacy leak. Restart remounts the component, so each audience group starts clean.
+
 ### Executed verification
 
 | Command / exercise | Result |
@@ -69,5 +73,5 @@ Branch `final-demo-polish`, based on `c258f39`. Runtime: Node 24.21.0, npm 12.0.
 | `npm run build` on the unmodified base commit | PASS; the rebuilt `Brunch.html` was byte-identical to the checked-in file |
 | `npm run build` after changes | PASS (type-check and bundle) |
 | `npm test` | PASS — 8/8, including 9,072 ordered paths, mixed-citation normalization, debrief lessons, and missing checks kept out of reviewer evidence |
-| `npm run test:browser` | PASS — two offline rounds loaded from `file://` with zero page errors and zero HTTP(S) requests, including primer, compact check details, harmful compliant approval lesson, labeled missing check, limits panel, replay, and 390 px layout |
+| `npm run test:browser` | PASS — guided demo (blocked flagged approval, restart clears a draft, compliant harmful approval lesson, Marcus opens in Compact, Dana evidence jump, missing check only after decision, takeaways, exit to a fresh Explore round), then two offline Explore rounds loaded from `file://` with zero page errors and zero HTTP(S) requests, including primer, compact check details, harmful compliant approval lesson, labeled missing check, limits panel, replay, and 390 px layout |
 | Visitor rehearsals (H12) | Not run. Record actual observations from team rehearsals. |
