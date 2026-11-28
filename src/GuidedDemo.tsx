@@ -9,35 +9,46 @@ const stops = [
   {
     caseId: 106, reviewer: 'Priya', role: 'The rubber stamp', view: 'guided',
     situation: 'Long queue. Usually approves once the checks are green.',
-    after: 'The flag interrupted a quick approval and pointed at the edited test. It couldn’t make the decision. A reviewer can still approve, whether or not they looked closely.',
+    after: () => 'The flag pointed to the edited test. Approving a flagged change requires a citation, an explanation, and any remaining uncertainty.',
   },
   {
     caseId: 103, reviewer: 'Marcus', role: 'The gatekeeper', view: 'compact',
     situation: 'Sends back almost anything he hasn’t verified himself. Opens in Compact view: fewer explanations, same approval rules.',
-    after: 'Caution has a cost too: while a fix waits, customers wait. Compact view removed explanations, not accountability. A named person still had to decide, and a flagged change would still need evidence.',
+    after: ({ view }) => {
+      const guidance = view === 'compact'
+        ? 'Compact view showed the evidence with less guidance.'
+        : 'Guided view added a plain-language explanation of the diff.';
+      return `${guidance} Both views require a named reviewer and evidence for flagged approvals.`;
+    },
   },
   {
-    caseId: 105, reviewer: 'Dana', role: 'The passing-test leak', view: 'guided',
+    caseId: 105, reviewer: 'Dana', role: 'Order access reviewer', view: 'guided',
     situation: 'Reviewing a speed-up to the order page. Both automated checks pass.',
-    after: 'Brunch pointed to the removed line and required a record for any approval. It didn’t run new tests, and the record can’t show whether the review was careful.',
+    after: () => 'Brunch pointed to the removed line and required a record for any approval. It didn’t run new tests, and the record can’t show whether the review was careful.',
   },
-] as const satisfies readonly { caseId: number; reviewer: string; role: string; view: View; situation: string; after: string }[];
+] as const satisfies readonly { caseId: number; reviewer: string; role: string; view: View; situation: string; after: (record: Decision) => string }[];
 
 const glossary = {
   'pull request': 'A proposed change to shared code. Someone has to review it before it can merge.',
   merge: 'Accept a pull request into the shared code. In this demo, a merged change goes live in the shop.',
 } as const;
 
-// A term with a dotted underline; hovering, focusing, or clicking shows its definition.
-function Term({ word, children }: { word: keyof typeof glossary; children: string }) {
-  const [open, setOpen] = useState(false);
+function GlossaryIntro() {
+  const [open, setOpen] = useState<keyof typeof glossary>();
+
+  function term(word: keyof typeof glossary) {
+    return (
+      <button type="button" className="term" aria-expanded={open === word} aria-controls="guide-definition"
+        onClick={() => setOpen(open === word ? undefined : word)}
+        onKeyDown={(event) => { if (event.key === 'Escape') setOpen(undefined); }}>{word}</button>
+    );
+  }
+
   return (
-    <span className="term-wrap" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button type="button" className="term" aria-expanded={open} aria-describedby={open ? `term-${word}` : undefined}
-        onClick={() => setOpen(!open)} onBlur={() => setOpen(false)}
-        onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); }}>{children}</button>
-      {open && <span role="tooltip" id={`term-${word}`} className="term-pop">{glossary[word]}</span>}
-    </span>
+    <div>
+      <p className="guide-lede">AI agents write code and send it as a {term('pull request')}. A person decides whether it can {term('merge')}.</p>
+      <p id="guide-definition" className="term-definition" hidden={!open}>{open && glossary[open]}</p>
+    </div>
   );
 }
 
@@ -119,7 +130,7 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
       {step === 0 && (
         <section className="panel guide-card" aria-labelledby="guide-step-title">
           <h1 id="guide-step-title" tabIndex={-1}>Who approves <span className="nowrap">AI-written</span> code?</h1>
-          <p className="guide-lede">AI agents write code and send it as a <Term word="pull request">pull request</Term>. A person decides whether it can <Term word="merge">merge</Term>.</p>
+          <GlossaryIntro />
           <ol className="pipeline" aria-label="How a change reaches the shop">
             {pipeline.map(({ name, body, tone }) => (
               <li key={name} className={`pipeline-${tone}`}><strong>{name}</strong><span>{body}</span></li>
@@ -148,7 +159,7 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
             <section className="panel guide-outcome" aria-labelledby="guide-outcome-title">
               <h2 id="guide-outcome-title" tabIndex={-1}>What happened</h2>
               <ul className="result-group"><ResultRow change={change} record={record} outcome={outcomeFor(change, record)} initiallyOpen onEvidence={showEvidence} /></ul>
-              <p className="guide-after"><strong>Brunch’s part:</strong> {stop.after}</p>
+              <p className="guide-after"><strong>Brunch’s part:</strong> {stop.after(record)}</p>
               <div className="guide-next">
                 <button type="button" className="button primary" onClick={() => goTo(step + 1)}>
                   {step < stops.length ? `Next: ${stops[step].reviewer}` : 'See what it shows'}

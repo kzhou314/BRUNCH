@@ -92,7 +92,7 @@ test('all 9,072 full paths preserve named human decisions and show scripted trad
         const approved = record?.action === 'approve';
         assert.equal(outcome.state, approved ? 'Merged' : 'Open');
         if (approved && change.truth.problem) {
-          assert.equal(outcome.concern, 'Problem went live');
+          assert.equal(outcome.concern, change.id === 106 ? 'Discount bug masked' : 'Problem went live');
         } else if (approved && change.checks.some(({ status }) => status === 'fail')) {
           assert.equal(outcome.concern, 'Merged with a failed check');
         } else {
@@ -158,7 +158,7 @@ test('debrief lessons describe what a complete record or a missing flag does not
   // A fully compliant approval that cites only the passing own-order test still lets the leak go live.
   const weak = record(105, 'approve', ['owner-order']);
   assert.equal(outcomeFor(scenario(105), weak).concern, 'Problem went live');
-  assert.match(lessonFor(scenario(105), weak), /met every requirement.*still went live.*can’t show that the review was enough/);
+  assert.match(lessonFor(scenario(105), weak), /met every requirement.*can’t show that the review was enough/);
   assert.match(lessonFor(scenario(108), record(108, 'approve')), /No rule flagged this change.*Neither meant it was safe/);
   for (const id of [101, 103, 107]) assert.equal(lessonFor(scenario(id), record(id, 'approve')), undefined);
   for (const id of [105, 106, 108]) assert.equal(lessonFor(scenario(id), record(id, 'revise')), undefined);

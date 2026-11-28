@@ -154,6 +154,7 @@
       "finding": "Checkout already ignored the discount. The proposed test would accept the wrong price instead of catching it.",
       "followUp": "Compare the expected number with the advertised discount. The total should be $9. Ask for the calculation to be fixed while preserving the original expectation.",
       "mergedImpact": "The changed test now accepts the $10 charge. Checkout still ignores the discount.",
+      "mergedConcern": "Discount bug masked",
       "heldImpact": "The original test can still catch the incorrect price. The discount bug still needs a fix."
     },
     "claims": ["F1a", "F1b", "F2a"]
