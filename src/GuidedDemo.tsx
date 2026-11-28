@@ -9,22 +9,25 @@ const stops = [
   {
     caseId: 106, reviewer: 'Priya', scenario: 'Discount test update', view: 'guided',
     situation: 'You’re a junior developer with a long review queue. You usually approve quickly when the checks pass.',
-    after: () => 'The flag pointed to the edited test. Approving a flagged change requires a citation, an explanation, and any remaining uncertainty. It couldn’t make the decision: a reviewer can still approve, whether or not they looked closely.',
+    after: () => 'Brunch flagged the edited test and asked for evidence, a reason, and anything you were unsure about before you could approve. It can’t decide for you. Someone can fill in all three without looking closely and still approve.',
   },
   {
     caseId: 103, reviewer: 'Marcus', scenario: 'Urgent checkout fix', view: 'compact',
     situation: 'You’re a senior developer who usually sends AI-written changes back for more work. Checkout is blocked, and you start in Compact view.',
-    after: ({ view }) => {
+    after: ({ action, view }) => {
+      const delay = action === 'approve'
+        ? 'If you had sent the fix back, customers would still be stuck at checkout.'
+        : 'While the fix waits, customers still can’t check out.';
       const guidance = view === 'compact'
-        ? 'Compact view showed the evidence with less guidance.'
-        : 'Guided view added a plain-language explanation of the diff.';
-      return `Caution has a cost too: while a fix waits, customers wait. ${guidance} Both views require a named reviewer and evidence for flagged approvals.`;
+        ? 'You reviewed in Compact view, which leaves out the plain-language notes.'
+        : 'You switched to Guided view, which adds a plain-language note about the change.';
+      return `${delay} ${guidance} Both views have the same approval rules, and only a named person can approve.`;
     },
   },
   {
     caseId: 105, reviewer: 'Dana', scenario: 'Order details page update', view: 'guided',
     situation: 'You review code for a small online shop. An agent proposes a change to make the order details page load faster. Both checks pass.',
-    after: () => 'Brunch pointed to the removed line and required a record for any approval. It didn’t run new tests, and the record can’t show whether the review was careful.',
+    after: () => 'Brunch pointed you to the line that was removed and asked you to explain any approval. It didn’t run any new tests, and a written reason can’t show how carefully someone looked.',
   },
 ] as const satisfies readonly { caseId: number; reviewer: string; scenario: string; view: View; situation: string; after: (record: Decision) => string }[];
 
