@@ -269,10 +269,11 @@ export function Review({
                         <label key={line.id}
                           className={`diff-line diff-${line.kind}${selected.includes(line.id) ? ' cited' : ''}${highlighted === line.id ? ' highlighted' : ''}`}
                           id={locked ? `evidence-${line.id}` : undefined} tabIndex={locked ? -1 : undefined}>
+                          <input type="checkbox" id={locked ? undefined : `evidence-${line.id}`} checked={selected.includes(line.id)} disabled={locked}
+                            onChange={() => changeEvidence(line.id)} aria-label={`Cite ${item?.label}`} />
                           <span className="line-number" aria-hidden="true">{line.number}</span>
                           <span className="line-mark" aria-hidden="true">{diffMarks[line.kind]}</span>
                           <LineText line={line} lines={file.lines} />
-                          <Cite id={line.id} label={item!.label} checked={selected.includes(line.id)} locked={locked} onChange={() => changeEvidence(line.id)} />
                         </label>
                       );
                     })}
@@ -317,7 +318,7 @@ export function Review({
           <div className="cited-summary" aria-live="polite">
             {selected.length > 0
               ? <><span className="subtle">Citing</span>{evidence.filter((item) => selected.includes(item.id)).map((item) => <span className="cited-chip" key={item.id}>{item.label}</span>)}</>
-              : <span className="subtle">Use <strong>+ Cite</strong> on a line or check above to cite it as evidence.</span>}
+              : <span className="subtle">Tick a code line or use <strong>+ Cite</strong> on a check above to cite it as evidence.</span>}
           </div>
           <fieldset className="choices">
             <legend className="sr-only">Review decision</legend>

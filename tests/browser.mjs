@@ -88,7 +88,7 @@ try {
   assert.deepEqual(await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family).sort();
-  }), ['DM Sans']);
+  }), ['DM Sans', 'Fraunces']);
   assert.equal(await page.locator('.queue-row').count(), 8);
   assert.equal(await page.getByText('Suggested review', { exact: false }).count(), 0);
   assert.equal(await page.locator('.queue-row').filter({ hasText: 'Merged' }).count(), 0);
