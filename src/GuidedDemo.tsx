@@ -22,8 +22,8 @@ const stops = [
     },
   },
   {
-    caseId: 105, reviewer: 'Dana', role: 'Order access reviewer', view: 'guided',
-    situation: 'Reviewing a speed-up to the order page. Both automated checks pass.',
+    caseId: 105, reviewer: 'Dana', role: 'Order details page update', view: 'guided',
+    situation: 'The coding agent proposes a change to make the page load faster. Both automated checks pass.',
     after: () => 'Brunch pointed to the removed line and required a record for any approval. It didn’t run new tests, and the record can’t show whether the review was careful.',
   },
 ] as const satisfies readonly { caseId: number; reviewer: string; role: string; view: View; situation: string; after: (record: Decision) => string }[];
