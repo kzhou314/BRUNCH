@@ -8,12 +8,12 @@ import { Limits, ResultRow } from './Debrief.tsx';
 const stops = [
   {
     caseId: 106, reviewer: 'Priya', scenario: 'Discount test update', view: 'guided',
-    situation: 'Priya is a junior developer with a long review queue. The updated discount test passes.',
+    situation: 'You’re a junior developer with a long review queue. You usually approve quickly when the checks pass.',
     after: () => 'The flag pointed to the edited test. Approving a flagged change requires a citation, an explanation, and any remaining uncertainty.',
   },
   {
     caseId: 103, reviewer: 'Marcus', scenario: 'Urgent checkout fix', view: 'compact',
-    situation: 'Marcus is a senior developer reviewing a fix while customers are blocked at checkout. You start in Compact view.',
+    situation: 'You’re a senior developer who usually sends AI-written changes back for more work. Checkout is blocked, and you start in Compact view.',
     after: ({ view }) => {
       const guidance = view === 'compact'
         ? 'Compact view showed the evidence with less guidance.'
@@ -23,7 +23,7 @@ const stops = [
   },
   {
     caseId: 105, reviewer: 'Dana', scenario: 'Order details page update', view: 'guided',
-    situation: 'Dana reviews code for the shop. The coding agent proposes a change to make the page load faster. Both automated checks pass.',
+    situation: 'You review code for a small online shop. An agent proposes a change to make the order details page load faster. Both checks pass.',
     after: () => 'Brunch pointed to the removed line and required a record for any approval. It didn’t run new tests, and the record can’t show whether the review was careful.',
   },
 ] as const satisfies readonly { caseId: number; reviewer: string; scenario: string; view: View; situation: string; after: (record: Decision) => string }[];
