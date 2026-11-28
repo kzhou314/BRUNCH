@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { changes, decide, emptyDraft, outcomeFor, type Decision, type Draft, type View } from './gate.ts';
-import { Review, type EvidenceSection } from './PullRequests.tsx';
+import { Review } from './PullRequests.tsx';
 import { Limits, ResultRow } from './Debrief.tsx';
 
 // Each stop seats the visitor in one CT3 persona's place on an existing fixture.
@@ -8,23 +8,20 @@ import { Limits, ResultRow } from './Debrief.tsx';
 const stops = [
   {
     caseId: 106, reviewer: 'Priya', role: 'The rubber stamp', view: 'guided',
-    situation: 'Priya has a long queue and approves most changes once their checks pass. An AI agent edited a checkout test that was failing. Now every check passes.',
-    brunch: 'Brunch flags any edit to an existing test. To approve a flagged change, the reviewer must cite a line or check, explain the decision, and say what they’re still unsure about.',
+    situation: 'Long queue. Usually approves once the checks are green.',
     after: 'The flag interrupted a quick approval and pointed at the edited test. It couldn’t make the decision. A reviewer can still approve, whether or not they looked closely.',
   },
   {
     caseId: 103, reviewer: 'Marcus', role: 'The gatekeeper', view: 'compact',
-    situation: 'Marcus sends back almost anything he hasn’t verified himself. Right now customers can’t finish checkout, and an AI agent has proposed a fix.',
-    brunch: 'Brunch marks the change urgent so the cost of waiting is visible. This step opens in Compact view, the lighter layout for reviewers who don’t need explanations. The approval rules are the same.',
+    situation: 'Sends back almost anything he hasn’t verified himself. Opens in Compact view: fewer explanations, same approval rules.',
     after: 'Caution has a cost too: while a fix waits, customers wait. Compact view removed explanations, not accountability. A named person still had to decide, and a flagged change would still need evidence.',
   },
   {
     caseId: 105, reviewer: 'Dana', role: 'The passing-test leak', view: 'guided',
-    situation: 'Dana is reviewing an AI change that speeds up the order details page. Both automated checks pass.',
-    brunch: 'Brunch flagged it because it changes who can see an order. Look at the evidence, compare it with what the checks actually test, then decide.',
+    situation: 'Reviewing a speed-up to the order page. Both automated checks pass.',
     after: 'Brunch pointed to the removed line and required a record for any approval. It didn’t run new tests, and the record can’t show whether the review was careful.',
   },
-] as const satisfies readonly { caseId: number; reviewer: string; role: string; view: View; situation: string; brunch: string; after: string }[];
+] as const satisfies readonly { caseId: number; reviewer: string; role: string; view: View; situation: string; after: string }[];
 
 const glossary = {
   'pull request': 'A proposed change to shared code. Someone has to review it before it can merge.',
@@ -65,7 +62,6 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
   const [records, setRecords] = useState<Decision[]>([]);
   const [drafts, setDrafts] = useState<Partial<Record<number, Draft>>>({});
   const [view, setView] = useState<View>('guided');
-  const [section, setSection] = useState<EvidenceSection>('overview');
   const [highlighted, setHighlighted] = useState('');
   const [error, setError] = useState('');
 
@@ -75,7 +71,6 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
 
   function goTo(next: number) {
     setStep(next);
-    setSection('overview');
     setHighlighted('');
     setError('');
     if (next > 0 && next < last) setView(stops[next - 1].view);
@@ -84,9 +79,7 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
 
   function showEvidence(caseId: number, target: string) {
     const index = stops.findIndex((item) => item.caseId === caseId);
-    const item = changes.find(({ id }) => id === caseId)!;
     if (index + 1 !== step) goTo(index + 1);
-    setSection(item.checks.some((check) => check.id === target) ? 'checks' : 'files');
     setHighlighted(target);
     requestAnimationFrame(() => {
       const element = document.getElementById(`evidence-${target}`);
@@ -140,16 +133,17 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
 
       {stop && change && (
         <>
-          <section className="panel guide-card" aria-labelledby="guide-step-title">
-            <p className="guide-kicker">{stop.role}</p>
-            <h1 id="guide-step-title" tabIndex={-1}>You’re reviewing as {stop.reviewer}</h1>
-            <p>{stop.situation}</p>
-            <p><strong>What Brunch shows:</strong> {stop.brunch}</p>
+          <section className="role-strip" aria-labelledby="guide-step-title">
+            <span className="avatar" aria-hidden="true">{stop.reviewer[0]}</span>
+            <div>
+              <h1 id="guide-step-title" tabIndex={-1}>You’re reviewing as {stop.reviewer}</h1>
+              <p><strong>{stop.role}.</strong> {stop.situation}</p>
+            </div>
           </section>
           <Review change={change} record={record} view={view} onView={setView} draft={drafts[change.id] ?? emptyDraft}
-            section={section} onSection={setSection} onEvidence={(target) => showEvidence(change.id, target)}
+            section="overview" onSection={() => {}} onEvidence={(target) => showEvidence(change.id, target)}
             onDraft={(next) => { setDrafts((previous) => ({ ...previous, [change.id]: next })); setError(''); }}
-            onSubmit={submit} error={error} closed={false} highlighted={highlighted} headingLevel="h2" />
+            onSubmit={submit} error={error} closed={false} highlighted={highlighted} headingLevel="h2" showTabs={false} />
           {record && (
             <section className="panel guide-outcome" aria-labelledby="guide-outcome-title">
               <h2 id="guide-outcome-title" tabIndex={-1}>What happened</h2>
