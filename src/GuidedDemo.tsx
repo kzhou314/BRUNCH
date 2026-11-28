@@ -116,7 +116,7 @@ export function GuidedDemo({ onRestart, onExplore }: { onRestart: () => void; on
       {stop && change && (
         <>
           <section className="panel guide-card" aria-labelledby="guide-step-title">
-            <p className="guide-kicker">Reviewer {step} of {stops.length} · {stop.role}</p>
+            <p className="guide-kicker">{stop.role}</p>
             <h1 id="guide-step-title" tabIndex={-1}>You’re reviewing as {stop.reviewer}</h1>
             <p>{stop.situation}</p>
             <p><strong>What Brunch shows:</strong> {stop.brunch}</p>

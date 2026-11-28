@@ -15,7 +15,7 @@ type Mode = 'landing' | 'guided' | 'explore';
 function Landing({ onGuided, onExplore }: { onGuided: () => void; onExplore: () => void }) {
   return (
     <section className="landing" aria-labelledby="page-title">
-      <h1 id="page-title" tabIndex={-1}>Who should approve AI-written code?</h1>
+      <h1 id="page-title" tabIndex={-1}>Who should approve <span className="nowrap">AI-written</span> code?</h1>
       <p className="landing-lede">AI coding agents now propose changes to shared code. Brunch is a practice workspace where a person reviews those changes for a fictional online shop, decides what goes live, and sees the consequences.</p>
       <div className="landing-options">
         <article className="panel landing-option">

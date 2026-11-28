@@ -44,11 +44,11 @@ export function ResultRow({
           </span> : <span className="result-recommendation result-unavailable" aria-hidden="true">—</span>}
         </summary>
         <div className="outcome-detail">
-          <p className="outcome-consequence">
-            {record && <>Reviewed by <strong>{record.actor.name}</strong> · </>}
-            {outcome.consequence}
-          </p>
+          <p className="outcome-consequence">{outcome.consequence}</p>
           {record && <div className="outcome-feedback">
+            <p><strong>Reviewed by</strong> {record.actor.name}</p>
+            {record.note && <p><strong>Their note</strong> “{record.note}”</p>}
+            {record.uncertainty && <p><strong>Still unsure about</strong> {record.uncertainty}</p>}
             {lesson && <p className="outcome-lesson">{lesson}</p>}
             <p><strong>Why this suggestion</strong> {change.truth.finding}</p>
             <p><strong>What to check</strong> {change.truth.followUp}</p>

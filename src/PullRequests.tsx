@@ -170,8 +170,8 @@ export function Review({
         </div>
         <div className="review-status">
           <PullRequestStateBadge state={pullRequestState(record)} />
-          <span className="review-author">Proposed by a coding agent</span>
-          {record?.action !== 'approve' && <span className="review-author">· {record ? actions[record.action].status : 'Awaiting review'}</span>}
+          <span className="review-author">Proposed by an AI coding agent</span>
+          {record && record.action !== 'approve' && <span className="review-author">· {actions[record.action].status}</span>}
           {change.urgency && record?.action !== 'approve' && <Badge tone="amber">Urgent · Checkout blocked</Badge>}
         </div>
         <p className="request">{change.request}</p>
@@ -190,16 +190,18 @@ export function Review({
           <section className="flag-list" aria-label="Review flags">
             {flags.map((flag) => (
               <div className="flag" key={`${flag.rule}-${flag.target}`}>
-                <div className="flag-copy"><strong>{rules[flag.rule].label}</strong><p>{rules[flag.rule].explanation}</p></div>
+                <div className="flag-copy">
+                  <strong>{rules[flag.rule].label}</strong>
+                  <p>{rules[flag.rule].explanation}</p>
+                  <p className="flag-caveat">A flag marks where to look. It isn’t a verdict on the change.</p>
+                </div>
                 <button type="button" className="text-button" onClick={() => onEvidence(flag.target)}>
                   View evidence <span aria-hidden="true">↓</span>
                 </button>
               </div>
             ))}
-            <p className="flag-caveat">A flag marks where to look. It isn’t a verdict on the change.</p>
           </section>
         )}
-        {!locked && <p className="evidence-tip">Tick a line or check to cite it in your review.</p>}
 
         <div className={`evidence-layout${section === 'overview' ? ' evidence-overview' : ''}`}>
           {section !== 'checks' && (
@@ -274,6 +276,7 @@ export function Review({
             <h2 id="review-form-title" tabIndex={-1}>Submit a review</h2>
             <span className="citation-count" aria-live="polite">{selected.length > 0 && `${selected.length} cited`}</span>
           </div>
+          <p className="form-hint">Tick a line or check above to cite it as evidence.</p>
           <fieldset className="choices">
             <legend className="sr-only">Review decision</legend>
             {(Object.keys(actions) as Action[]).map((action) => (

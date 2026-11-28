@@ -59,7 +59,7 @@ try {
   const happened = page.locator('.guide-outcome');
   await visible(happened.getByText('Problem went live', { exact: true }));
   await visible(happened.getByText(/met every requirement.*still went live/));
-  await visible(happened.getByText(/Reviewed by Priya/));
+  await visible(happened.getByText(/Reviewed by.*Priya/));
   await click('Next: Marcus');
   assert.equal(await step(), '3Marcus');
   assert.equal(await page.getByRole('button', { name: 'Compact' }).getAttribute('aria-pressed'), 'true');
@@ -88,7 +88,7 @@ try {
   assert.deepEqual(await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family).sort();
-  }), ['DM Sans', 'Fraunces']);
+  }), ['DM Sans']);
   assert.equal(await page.locator('.queue-row').count(), 8);
   assert.equal(await page.getByText('Suggested review', { exact: false }).count(), 0);
   assert.equal(await page.locator('.queue-row').filter({ hasText: 'Merged' }).count(), 0);
