@@ -7,37 +7,51 @@ import { Limits, ResultRow } from './Debrief.tsx';
 // The persona frames the situation; the visitor makes the decision.
 const stops = [
   {
-    caseId: 106, reviewer: 'Priya', role: 'The rubber stamp', view: 'guided',
-    situation: 'Long queue. Usually approves once the checks are green.',
-    after: 'The flag interrupted a quick approval and pointed at the edited test. It couldn’t make the decision. A reviewer can still approve, whether or not they looked closely.',
+    caseId: 106, reviewer: 'Priya', scenario: 'Discount test update', view: 'guided',
+    situation: 'You’re a junior developer with a long review queue. You usually approve quickly when the checks pass.',
+    after: () => 'Brunch flagged the edited test and asked for evidence, a reason, and anything you were unsure about before you could approve. It can’t decide for you. Someone can fill in all three without looking closely and still approve.',
   },
   {
-    caseId: 103, reviewer: 'Marcus', role: 'The gatekeeper', view: 'compact',
-    situation: 'Sends back almost anything he hasn’t verified himself. Opens in Compact view: fewer explanations, same approval rules.',
-    after: 'Caution has a cost too: while a fix waits, customers wait. Compact view removed explanations, not accountability. A named person still had to decide, and a flagged change would still need evidence.',
+    caseId: 103, reviewer: 'Marcus', scenario: 'Urgent checkout fix', view: 'compact',
+    situation: 'You’re a senior developer who usually sends AI-written changes back for more work. Checkout is blocked, and you start in Compact view.',
+    after: ({ action, view }) => {
+      const delay = action === 'approve'
+        ? 'If you had sent the fix back, customers would still be stuck at checkout.'
+        : 'While the fix waits, customers still can’t check out.';
+      const guidance = view === 'compact'
+        ? 'You reviewed in Compact view, which leaves out the plain-language notes.'
+        : 'You switched to Guided view, which adds a plain-language note about the change.';
+      return `${delay} ${guidance} Both views have the same approval rules, and only a named person can approve.`;
+    },
   },
   {
-    caseId: 105, reviewer: 'Dana', role: 'The passing-test leak', view: 'guided',
-    situation: 'Reviewing a speed-up to the order page. Both automated checks pass.',
-    after: 'Brunch pointed to the removed line and required a record for any approval. It didn’t run new tests, and the record can’t show whether the review was careful.',
+    caseId: 105, reviewer: 'Dana', scenario: 'Order details page update', view: 'guided',
+    situation: 'You review code for a small online shop. An agent proposes a change to make the order details page load faster. Both checks pass.',
+    after: () => 'Brunch pointed you to the line that was removed and asked you to explain any approval. It didn’t run any new tests, and a written reason can’t show how carefully someone looked.',
   },
-] as const satisfies readonly { caseId: number; reviewer: string; role: string; view: View; situation: string; after: string }[];
+] as const satisfies readonly { caseId: number; reviewer: string; scenario: string; view: View; situation: string; after: (record: Decision) => string }[];
 
 const glossary = {
   'pull request': 'A proposed change to shared code. Someone has to review it before it can merge.',
   merge: 'Accept a pull request into the shared code. In this demo, a merged change goes live in the shop.',
 } as const;
 
-// A term with a dotted underline; hovering, focusing, or clicking shows its definition.
-function Term({ word, children }: { word: keyof typeof glossary; children: string }) {
-  const [open, setOpen] = useState(false);
+function GlossaryIntro() {
+  const [open, setOpen] = useState<keyof typeof glossary>();
+
+  function term(word: keyof typeof glossary) {
+    return (
+      <button type="button" className="term" aria-expanded={open === word} aria-controls="guide-definition"
+        onClick={() => setOpen(open === word ? undefined : word)}
+        onKeyDown={(event) => { if (event.key === 'Escape') setOpen(undefined); }}>{word}</button>
+    );
+  }
+
   return (
-    <span className="term-wrap" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button type="button" className="term" aria-expanded={open} aria-describedby={open ? `term-${word}` : undefined}
-        onClick={() => setOpen(!open)} onBlur={() => setOpen(false)}
-        onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); }}>{children}</button>
-      {open && <span role="tooltip" id={`term-${word}`} className="term-pop">{glossary[word]}</span>}
-    </span>
+    <div>
+      <p className="guide-lede">AI agents write code and send it as a {term('pull request')}. A person decides whether it can {term('merge')}.</p>
+      <p id="guide-definition" className="term-definition" hidden={!open}>{open && glossary[open]}</p>
+    </div>
   );
 }
 
@@ -119,7 +133,7 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
       {step === 0 && (
         <section className="panel guide-card" aria-labelledby="guide-step-title">
           <h1 id="guide-step-title" tabIndex={-1}>Who approves <span className="nowrap">AI-written</span> code?</h1>
-          <p className="guide-lede">AI agents write code and send it as a <Term word="pull request">pull request</Term>. A person decides whether it can <Term word="merge">merge</Term>.</p>
+          <GlossaryIntro />
           <ol className="pipeline" aria-label="How a change reaches the shop">
             {pipeline.map(({ name, body, tone }) => (
               <li key={name} className={`pipeline-${tone}`}><strong>{name}</strong><span>{body}</span></li>
@@ -137,7 +151,7 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
             <span className="avatar" aria-hidden="true">{stop.reviewer[0]}</span>
             <div>
               <h1 id="guide-step-title" tabIndex={-1}>You’re reviewing as {stop.reviewer}</h1>
-              <p><strong>{stop.role}.</strong> {stop.situation}</p>
+              <p><strong>{stop.scenario}.</strong> {stop.situation}</p>
             </div>
           </section>
           <Review change={change} record={record} view={view} onView={setView} draft={drafts[change.id] ?? emptyDraft}
@@ -148,7 +162,7 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
             <section className="panel guide-outcome" aria-labelledby="guide-outcome-title">
               <h2 id="guide-outcome-title" tabIndex={-1}>What happened</h2>
               <ul className="result-group"><ResultRow change={change} record={record} outcome={outcomeFor(change, record)} initiallyOpen onEvidence={showEvidence} /></ul>
-              <p className="guide-after"><strong>Brunch’s part:</strong> {stop.after}</p>
+              <p className="guide-after"><strong>Brunch’s part:</strong> {stop.after(record)}</p>
               <div className="guide-next">
                 <button type="button" className="button primary" onClick={() => goTo(step + 1)}>
                   {step < stops.length ? `Next: ${stops[step].reviewer}` : 'See what it shows'}

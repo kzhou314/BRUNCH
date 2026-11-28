@@ -353,9 +353,8 @@ summary { color: var(--blue); font-size: .95rem; font-weight: 650; cursor: point
 .guide-lede { max-width: 60ch; color: var(--ink) !important; font-size: 1.2rem !important; font-weight: 550; line-height: 1.5; }
 .guide-warning { justify-self: start; padding: 5px 14px; border-radius: 999px; background: var(--amber-wash); color: var(--amber) !important; font-size: .95rem !important; font-weight: 750; }
 
-.term-wrap { position: relative; }
-.term { padding: 0; border: 0; border-bottom: 2px dotted var(--blue); background: none; color: var(--blue); font: inherit; cursor: help; }
-.term-pop { position: absolute; z-index: 2; left: 0; top: calc(100% + 8px); width: max-content; max-width: min(300px, 80vw); padding: 10px 12px; border-radius: 8px; background: var(--ink); color: #fff; font-size: .9rem; font-weight: 500; line-height: 1.45; box-shadow: 0 8px 24px rgb(22 33 58 / .18); }
+.term { padding: 0; border: 0; border-bottom: 2px dotted var(--blue); background: none; color: var(--blue); font: inherit; }
+.term-definition { max-width: 60ch; margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--blue); background: var(--blue-wash); font-size: .95rem; }
 
 .pipeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 8px 0; padding: 0; list-style: none; }
 .pipeline li { position: relative; display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; border: 2px solid var(--stroke); background: var(--wash); }

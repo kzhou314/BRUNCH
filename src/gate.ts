@@ -32,6 +32,7 @@ export type Change = {
     finding: string;
     followUp: string;
     mergedImpact?: string;
+    mergedConcern?: string;
     heldImpact?: string;
     missingCheck?: { title: string; result: string };
   };
@@ -176,7 +177,7 @@ export function pullRequestState(decision?: Decision): PullRequestState {
 export function lessonFor(change: Change, decision?: Decision): string | undefined {
   if (decision?.action !== 'approve' || !change.truth.problem) return undefined;
   if (flagsFor(change).length) {
-    return 'Your approval met every requirement: cited evidence, an explanation, and your uncertainty. The problem still went live. The record shows what you relied on, so a teammate can follow up. It can’t show that the review was enough.';
+    return 'Your approval met every requirement: cited evidence, an explanation, and your uncertainty. The record shows what you relied on, so a teammate can follow up. It can’t show that the review was enough.';
   }
   return 'No rule flagged this change, and its checks passed. Neither meant it was safe.';
 }
@@ -185,7 +186,7 @@ export function outcomeFor(change: Change, decision?: Decision): { state: PullRe
   const state = pullRequestState(decision);
   if (state === 'Merged') {
     const concern = change.truth.problem
-      ? 'Problem went live'
+      ? change.truth.mergedConcern ?? 'Problem went live'
       : decision?.checks.some((check) => check.status === 'fail') ? 'Merged with a failed check' : undefined;
     return { state, consequence: change.truth.mergedImpact ?? 'The change went live in the shop.', concern };
   }
