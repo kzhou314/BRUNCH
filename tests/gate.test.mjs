@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  actions, changes, decide, decisionLimit, emptyDraft, evidenceFor, flagsFor, outcomeFor, queue,
+  actions, changes, decide, decisionLimit, emptyDraft, evidenceFor, flagsFor, lessonFor, outcomeFor, queue,
 } from '../src/gate.ts';
 
 const flagMatrix = new Map([
@@ -142,4 +142,35 @@ test('the debrief describes the shop impact of holding or merging each consequen
     assert.equal(outcomeFor(scenario(id)).consequence, 'The change stayed open at the end of the round.');
   }
   assert.match(outcomeFor(scenario(103)).consequence, /blocked from completing checkout/);
+});
+
+test('mixed valid and invented citations keep only real evidence from that PR', () => {
+  const draft = { ...emptyDraft, action: 'approve', evidence: ['forged', 'order-owner', 'checkout-loading'], note: 'n', uncertainty: 'None' };
+  const { record } = decide([], 105, 'Dana', 'compact', draft);
+  assert.deepEqual(record.evidence.map(({ id }) => id), ['order-owner']);
+});
+
+test('debrief lessons describe what a complete record or a missing flag does not establish', () => {
+  const record = (id, action, evidence) => decide([], id, 'Dana', 'guided', action === 'approve'
+    ? { ...approvalFor(scenario(id)), ...(evidence ? { evidence } : {}) }
+    : { ...emptyDraft, action }).record;
+
+  // A fully compliant approval that cites only the passing own-order test still lets the leak go live.
+  const weak = record(105, 'approve', ['owner-order']);
+  assert.equal(outcomeFor(scenario(105), weak).concern, 'Problem went live');
+  assert.match(lessonFor(scenario(105), weak), /met every requirement.*still went live.*can’t show that the review was enough/);
+  assert.match(lessonFor(scenario(108), record(108, 'approve')), /No rule flagged this change.*Neither meant it was safe/);
+  for (const id of [101, 103, 107]) assert.equal(lessonFor(scenario(id), record(id, 'approve')), undefined);
+  for (const id of [105, 106, 108]) assert.equal(lessonFor(scenario(id), record(id, 'revise')), undefined);
+  assert.equal(lessonFor(scenario(105)), undefined);
+});
+
+test('scripted missing checks stay out of the reviewer-facing evidence and checks', () => {
+  assert.deepEqual(changes.filter(({ truth }) => truth.missingCheck).map(({ id }) => id), [105, 108]);
+  for (const change of changes) {
+    const missing = change.truth.missingCheck;
+    if (!missing) continue;
+    assert.ok(change.checks.every(({ title }) => title !== missing.title));
+    assert.ok(evidenceFor(change).every(({ label }) => !label.startsWith(missing.title)));
+  }
 });

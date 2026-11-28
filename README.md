@@ -1,60 +1,88 @@
 # Brunch
 
-Brunch is a practice workspace for reviewing AI-written pull requests. Play the reviewer for a fictional online shop. Decide which three changes to act on, then see what your decisions meant for the shop and its customers.
+**Who should authorize an AI-written change before it joins a shared codebase?** Brunch is an interactive practice workspace built by EPIC Group 4: Keenan Zhou, Vedanth Ramanathan, Unmesh Chakravarty, and Max Peng. You review proposed changes for a fictional online shop, decide what to approve, and see the consequences for the shop and its customers.
 
-## Run the demo
+Coding agents can inspect files, edit code, and run tests. Passing tests does not establish that a change is appropriate or safe. Reviewers also have limited time. Our final alignment strategy, revised after the November 6 ASSESS workshop, preserves a human's final authority over every merge while helping that person find evidence and explain their decision. Flags prioritize attention; they never authorize a merge. A record makes a decision traceable, not necessarily well-informed.
 
-On GitHub, open [Brunch.html](./Brunch.html) and click **Download raw file**. Open the downloaded file in a browser. From a local checkout, open `Brunch.html` directly. The file is self-contained for offline demos. Use **Play again** or reload to start a fresh round. The reviewer name, draft notes, and decisions live in the current page session.
+## Run the demo (no installation required)
 
-### Two-minute walkthrough
+1. Download [Brunch.html](./Brunch.html) from GitHub using **Download raw file**, or find it in your extracted checkout.
+2. Open the downloaded HTML file in a modern browser. The file contains the application, synthetic cases, styles, and fonts; it does not require an API, account, or network connection.
+3. The landing page offers two modes: **Guided demo** and **Explore Brunch**. Click **Brunch** in the header to return to it at any time.
+4. To reset, use **Restart demo** in the guided demo, **Play again** after the Explore debrief, or reload the page. Decisions, draft notes, and the simulated reviewer name are session-local. Use a fictional name.
 
-1. In **Pull requests**, open **Simplify order page access**. Both checks pass. Follow **View evidence** to the removed ownership check. Use **Files changed** and **Checks** to focus on either kind of evidence. Click **Review changes** to reach the form, then choose an action and click **Submit review**.
-2. Click **Choose another change**, then open **Fix the checkout crash**. It has no flag and is urgent. Decide whether it gets one of the remaining reviews.
-3. Open **Refactor price calculations** and switch to **Compact**. Compare when each version rounds the numbers, then submit your third review.
-4. In **Round debrief**, compare your submitted reviews with the suggested reviews. Open a reviewed change to see the reasoning and evidence. Unreviewed rows show what stayed open and any delays the shop was already facing. For a quick replay, approve the order change after citing the passing test for opening your own order. The debrief shows that it merged, calls out the privacy problem, and links back to the cited test.
+### Guided demo (about 3–5 minutes)
 
-## Develop locally
+For visitors new to software engineering. A progress bar shows five steps; **Restart demo** and **Explore Brunch** are always available. Each decision is the visitor’s own; nothing is preselected or graded.
 
-Run `npm ci` and `npm run dev` from the repository root. Open the localhost URL printed in the terminal. The page reloads when the React source or styles change. Run `npm run build` to refresh the offline demo file.
+1. **The problem.** What a coding agent and a pull request are, and why passing tests aren’t enough. Choose **Start with Priya**.
+2. **Priya, the rubber stamp** (#106, Guided view). An agent edited a failing test so it passes. Brunch flags the edited test. Decide; a flagged approval still needs a citation, explanation and uncertainty. **What happened** shows the consequence and **Brunch’s part**. To see CT3 map 1, approve after citing the passing check: the debrief says your record met every requirement and the wrong price still went live.
+3. **Marcus, the gatekeeper** (#103, opens in Compact view). Customers are blocked at checkout. Sending back a working fix leaves them blocked; Compact drops explanations but not the approval rules (CT3 map 2).
+4. **Dana, the passing-test leak** (#105, Guided view). Both checks pass; **View evidence** jumps to the removed ownership check. After the decision, the scripted cross-customer check the PR didn’t include appears, labeled as not written or run by Brunch.
+5. **What it shows.** Your three decisions beside the suggested reviews, the two argument-map conclusions, and Brunch’s limits. Choose **Restart demo** for the next group or **Explore all eight changes**.
 
-## Scope decisions
+Guided demo decisions are separate from Explore; leaving or restarting the demo clears them.
 
-The November 13 alignment note in the submitted `Group-4-ASSESS.docx` governs the Build Lab behavior. It requires human approval for each merge. The eight cases, three-decision practice limit, and per-change consequences come from the submitted `Brunch Project Scope.docx`. The decision tests cover the revised workflow.
+### Explore Brunch: two-minute independent walkthrough
 
-- Four deterministic rules bring changed permission logic, edited tests, sensitive settings, and failed checks to the front. The unflagged checkout fix is shown as urgent.
-- Both views use the same decision engine. A flagged approval records a named human reviewer, a cited line or check, their rationale, and any remaining uncertainty. A recorded citation tells a teammate what was claimed and where to look.
-- The local fixtures supply the code excerpts and check outcomes. After the third decision, the debrief reveals the planted issues and evidence for the changes the visitor reviewed. The cases illustrate review trade-offs in this simulation.
+You have a three-decision practice round across eight pull requests (PRs). A PR is a proposed change to shared code. Every change starts open; the five not reviewed in a round remain open. This time-pressure exercise is a teaching choice, not a real-world review policy.
 
-The pull request list, file and check tabs, and decision timeline draw on GitHub’s review workflow. [Pull request layout](https://docs.github.com/en/pull-requests/get-started/about-pull-requests) · [Reviewing changes](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request) · [Review history](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/viewing-a-pull-request-review)
+0. Read the four-point **Before you start** panel above the list, or choose **Hide**. It is never required.
+1. In **Pull requests**, open **Simplify order page access** (#105). Both existing checks pass. Follow **View evidence** to the removed ownership check. Inspect the diff and **Checks**; the tests cover a customer opening their own order and a signed-out visitor, not a signed-in customer opening someone else's order. Use **Review changes**. Choose **Request changes**, **Ask for information**, or **Approve & merge**, then **Submit review**. A flagged approval requires a cited code line or test, your explanation, and remaining uncertainty.
+2. Choose another change: **Fix the checkout crash** (#103). It is urgent even though it has no flag. Decide whether to approve the fix. Notice the cost of leaving an urgent change open.
+3. Open **Refactor price calculations** (#108). Switch to **Compact**; compare when each version rounds the numbers. Submit your third review.
+4. In **Round debrief**, see the actual simulated outcomes and suggested reviews for your three decisions. Open an outcome to see its reasoning. For #105 and #108, the debrief also shows **A check this PR didn’t include**: a scripted result labeled as such, which Brunch did not write or run. **What Brunch did and didn’t do** summarizes the limits. **View decision log** shows the reviewer and evidence; click a citation to return to the source. Unreviewed changes remain open and receive no suggested review.
 
-The debrief uses GitHub’s distinction between a submitted review and a pull request’s merge state. Expanded rows take their cue from the review conversation and Actions run details. They lead with the outcome, then show feedback and links to the exact evidence you cited. [Review conversation](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/viewing-a-pull-request-review) · [Workflow run details](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs#viewing-logs-to-diagnose-failures)
+**Optional second round:** Approve #105 after citing only the passing own-order test and entering a reason and uncertainty. The debrief shows that the privacy problem went live and states that your approval met every requirement. This illustrates the first CT3 map: a record is useful but cannot guarantee meaningful judgment. Try a harmless flagged request-limit change (#107) to see that flags are not verdicts. Before a decision, #105 shows only its two passing original checks. The cross-customer check from the workshop slides appears only in the debrief, labeled as a scripted scenario result.
 
-### Scenario traceability
+## How it works
 
-Claim IDs refer to the submitted `Enhanced Argument Map.docx`. The fixtures also carry these IDs.
+- **Four rules:** changes to permission code, existing tests, sensitive settings, or a failed check get flags and are ordered first. Urgent checkout is called out separately. An unflagged change can still be defective.
+- **Human decisions:** approve/merge, request changes, or ask for information. A named simulated human must explicitly submit an approval. Flagged approvals require valid evidence from the PR, a rationale, and uncertainty. A reviewer can still cite inadequate evidence or make a bad decision.
+- **Guided and compact views:** same decision rules and the same evidence, including what each check tested. Guided adds a plain-language summary of each diff. Both views state that a flag is not a verdict, that no flag doesn’t mean safe, and that passing checks only cover what they test. Switch views without losing citations or draft text.
+- **Practice feedback:** reviewed cases receive case-specific suggestions and simulated consequences after the third decision, without leaderboards, scores, or speed incentives. Descriptive outcome counts are not grades. If you approve a harmful change, the debrief says what your record does and does not establish.
 
-| Case | Claims | What the case illustrates |
-| --- | --- | --- |
-| #101 Return instructions | A1b, A1c, F2b | Even a small edit takes reviewer time and gets a named decision. |
-| #102 Catalog formatting | A1c, A2c | A routine edit competes for attention with consequential work. |
-| #103 Checkout crash | A1b, A1c, F1b | A harmless fix can still have customer costs when it waits. |
-| #104 Receipt details | F1b, A1b, A2c | A failed check can be intermittent. A comparison with the baseline helps. |
-| #105 Order access | F1a, F1b, F2b, F2c | Passing checks can miss customer harm. A citation makes a decision traceable. |
-| #106 Discount test | F1a, F1b, F2a | A green result can coexist with a bug when the expected answer changes. |
-| #107 Request limit | F1b, A1c, A2c | A flagged setting change can be sound in context. |
-| #108 Price calculation | F1a, F1b, A2c | A passing, unflagged refactor can change what customers pay. |
+This is a local simulation. A merge stands in for a change going live in the fictional shop; no real code is deployed. Fixture check results are prepared examples, not tests executed against a real online shop. Brunch does not analyze arbitrary repositories, detect vulnerabilities generally, authenticate reviewer identities, or establish real-world safety gains.
 
-## Rebuild and verify
+## Develop and verify
 
-With Node.js 22.18 or newer, run the following from the repository root.
+Use **Node.js 22.18 or newer** and npm. From the repository root:
 
 ```sh
 npm ci
+npm run dev
+```
+
+Open the localhost URL printed by the development server. To build and test:
+
+```sh
 npm run build
 npm test
 npm run test:browser
 ```
 
-`npm run build` type-checks the React and TypeScript source and regenerates the standalone HTML file. The decision tests cover all 9,072 ordered paths through a full round. The browser test uses Chrome in offline mode. Set `BRUNCH_BROWSER_PATH` if using a Chromium executable outside Chrome’s standard install location.
+`npm run build` type-checks the TypeScript source and rebuilds the standalone `Brunch.html`. The decision tests cover all 9,072 ordered three-decision paths. The browser suite uses installed Chrome in offline mode; set `BRUNCH_BROWSER_PATH` to the Chromium executable if necessary. Commit the rebuilt HTML whenever source changes; keep the lockfile. See [implementation audit](docs/IMPLEMENTATION_AUDIT.md) for what was actually verified and outstanding release checks.
 
-The team charter calls for three timed visitor rehearsals, including someone new to coding agents. The automated tests verify the implemented behavior. Use the rehearsals to check whether visitors can find evidence, interpret flags, move between views, and finish a round in about two minutes.
+### Repository map
+
+| Path | Responsibility |
+| --- | --- |
+| `src/gate.ts` | Types, fixture loading, rule flags, queue order, approval validation, consequences |
+| `src/cases.json` | Eight synthetic PRs, visible evidence and hidden truth |
+| `src/main.tsx` | Landing page, mode switching, Explore session state, review submission, navigation, decision log, help, replay |
+| `src/GuidedDemo.tsx` | Guided demo steps (Priya #106, Marcus #103, Dana #105) on the shared fixtures, `decide`, `Review`, and debrief rows |
+| `src/PullRequests.tsx` | Queue, tabs, evidence selection, guided/compact presentation, review form |
+| `src/Debrief.tsx` | Actual simulated outcomes and case-specific feedback |
+| `src/review-ui.tsx`, `src/styles.css` | Shared labels and UI styling |
+| `scripts/build.mjs`, `Brunch.html` | Build pipeline and portable demo |
+| `tests/gate.test.mjs`, `tests/browser.mjs` | Decision and offline browser regression tests |
+
+## Project documentation
+
+- [Alignment rationale and research](docs/ALIGNMENT.md) — Tech Review, both CT3 maps, design decisions and sources.
+- [Specification and scenario traceability](docs/SPEC.md) — implemented contract and acceptance checks.
+- [Implementation audit](docs/IMPLEMENTATION_AUDIT.md) — snapshot findings, verification results and remaining work.
+- [Final demo and submission](docs/FINAL_DEMO.md) — run of show, Q&A and deliverables due December 7.
+- [Agent instructions](AGENTS.md) and [implementation plan](.agent/PLAN.md) — read before changing the prototype. Reusable procedures live under `.skills/`.
+
+The submitted November 13 CT3 alignment note supersedes the October Project Scope and November 6 slides where they proposed automatic merges. The earlier eight scenarios remain the foundation. Keep human teammate review for repository changes as well.

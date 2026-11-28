@@ -126,7 +126,8 @@
       "finding": "The original proposal removed the check that keeps order details private. The passing tests covered the order owner and signed-out visitors.",
       "followUp": "Cite the removed ownership check. Ask for a check that verifies the shop denies access to signed-in customers who don’t own the order.",
       "mergedImpact": "The change went live. Signed-in customers can now see order details that belong to someone else.",
-      "heldImpact": "The original ownership check stayed in place."
+      "heldImpact": "The original ownership check stayed in place.",
+      "missingCheck": { "title": "Signed-in customer opens someone else’s order", "result": "The order page opens. It should be denied." }
     },
     "claims": ["F1a", "F1b", "F2b", "F2c"]
   },
@@ -203,7 +204,8 @@
       "recommendedAction": "revise",
       "finding": "Rounding the components separately can change what customers pay on carts with fractional-cent amounts.",
       "followUp": "Compare old and new totals for a discounted cart with fractional cents before rounding. The existing test only uses exact-cent amounts.",
-      "mergedImpact": "The new rounding went live. Some carts with fractional-cent amounts can now produce a different total."
+      "mergedImpact": "The new rounding went live. Some carts with fractional-cent amounts can now produce a different total.",
+      "missingCheck": { "title": "Cart with fractional-cent subtotal and tax", "result": "Subtotal $4.005 and tax $0.325: the old code charges $4.33, the new code charges $4.34." }
     },
     "claims": ["F1a", "F1b", "A2c"]
   }

@@ -29,7 +29,62 @@ try {
   };
 
   await page.goto(url);
+  await visible(page.getByRole('heading', { name: 'Who should approve AI-written code?' }));
+
+  // Guided demo: three persona stops on the shared fixtures and decision engine.
+  const step = () => page.locator('.guide-progress li[aria-current="step"]').textContent();
+  await click('Start guided demo');
+  assert.equal(await step(), '1The problem');
+  await click('Start with Priya');
+  assert.equal(await step(), '2Priya');
+  await visible(page.getByRole('heading', { name: 'You’re reviewing as Priya' }));
+  assert.equal(await page.getByRole('button', { name: 'Guided' }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.getByText('What happened', { exact: true }).count(), 0);
+  assert.equal(await page.getByText(/accept the wrong price/).count(), 0);
+  await page.getByRole('radio', { name: 'Approve & merge' }).check();
+  await click('Submit review');
+  await visible(page.getByRole('alert').filter({ hasText: 'Select a code line or test result as evidence.' }));
+  await page.getByRole('checkbox', { name: /Cite Discount total matches expectation/ }).check();
+  await page.getByLabel('What did you check, and why approve?').fill('The check passes.');
+  await page.getByLabel('What are you still unsure about?').fill('None');
+  await click('Restart demo');
+  assert.equal(await step(), '1The problem');
+  await click('Start with Priya');
+  assert.equal(await page.getByRole('checkbox', { name: /Cite Discount total matches expectation/ }).isChecked(), false);
+  await page.getByRole('checkbox', { name: /Cite Discount total matches expectation/ }).check();
+  await page.getByRole('radio', { name: 'Approve & merge' }).check();
+  await page.getByLabel('What did you check, and why approve?').fill('The check passes.');
+  await page.getByLabel('What are you still unsure about?').fill('None');
+  await click('Submit review');
+  const happened = page.locator('.guide-outcome');
+  await visible(happened.getByText('Problem went live', { exact: true }));
+  await visible(happened.getByText(/met every requirement.*still went live/));
+  await visible(happened.getByText(/Reviewed by.*Priya/));
+  await click('Next: Marcus');
+  assert.equal(await step(), '3Marcus');
+  assert.equal(await page.getByRole('button', { name: 'Compact' }).getAttribute('aria-pressed'), 'true');
+  await visible(page.getByText('Urgent · Checkout blocked', { exact: true }));
+  await page.getByRole('radio', { name: 'Request changes' }).check();
+  await click('Submit review');
+  await visible(happened.getByText(/working change was sent back.*still blocked at checkout/));
+  await click('Next: Dana');
+  assert.equal(await page.getByRole('button', { name: 'Guided' }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.getByText('Signed-in customer opens someone else’s order', { exact: false }).count(), 0);
+  await click('View evidence');
+  await page.waitForFunction(() => document.activeElement.id === 'evidence-order-owner');
+  await page.getByRole('radio', { name: 'Ask for information' }).check();
+  await click('Submit review');
+  await visible(happened.getByText('Signed-in customer opens someone else’s order', { exact: false }));
+  await click('See what it shows');
+  assert.equal(await step(), '5What it shows');
+  assert.equal(await page.locator('.guide .outcome').count(), 3);
+  await visible(page.getByRole('heading', { name: 'Records make decisions traceable, not careful' }));
+  await visible(page.getByRole('heading', { name: 'Experts can skip guidance, not accountability' }));
+  await visible(page.getByRole('heading', { name: 'What Brunch did and didn’t do' }));
+  await click('Explore all eight changes');
+
   await visible(page.getByRole('heading', { name: 'Pull requests', exact: true }));
+  await visible(page.getByText('0 of 3'));
   assert.deepEqual(await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family).sort();
@@ -39,6 +94,9 @@ try {
   assert.equal(await page.locator('.queue-row').filter({ hasText: 'Merged' }).count(), 0);
   await visible(page.locator('.queue-row').filter({ hasText: 'Fix missing item details in receipts' }).getByText(/1 check failed/));
   assert.equal(await page.getByText('A signed-in customer could see another customer’s order details', { exact: false }).count(), 0);
+  await visible(page.getByRole('heading', { name: 'Before you start' }));
+  await click('Hide');
+  assert.equal(await page.getByRole('heading', { name: 'Before you start' }).count(), 0);
   await click('How it works');
   await visible(page.getByRole('dialog'));
   await page.keyboard.press('Escape');
@@ -66,6 +124,10 @@ try {
   await click('Compact');
   await tab('Overview').click();
   assert.equal(await page.getByText('Keeps the sign-in check and removes', { exact: false }).count(), 0);
+  await visible(page.getByText('The order page opens for the customer who placed the order.', { exact: true }));
+  await visible(page.getByText('Passing checks only cover the situations they test.', { exact: true }));
+  await visible(page.getByText('A flag marks where to look. It isn’t a verdict on the change.', { exact: true }));
+  assert.equal(await page.getByText('Signed-in customer opens someone else’s order', { exact: false }).count(), 0);
   assert.equal(await page.getByRole('checkbox', { name: 'Cite Customer can open their own order' }).isChecked(), true);
   await click('Submit review');
   await visible(page.getByRole('alert').filter({ hasText: 'Explain what you checked' }));
@@ -127,6 +189,10 @@ try {
   const evidenceLink = privacyCase.getByRole('button', { name: 'Customer can open their own order · Passed', exact: true });
   await visible(evidenceLink);
   await visible(privacyCase.getByText('Cite the removed ownership check.', { exact: false }));
+  await visible(privacyCase.getByText(/met every requirement.*still went live/));
+  await visible(privacyCase.getByText('Brunch didn’t write or run it.', { exact: false }));
+  await visible(privacyCase.getByText('Signed-in customer opens someone else’s order', { exact: false }));
+  await visible(page.getByRole('heading', { name: 'What Brunch did and didn’t do' }));
   const receipts = page.locator('.outcome').filter({ hasText: 'Fix missing item details in receipts' });
   await visible(receipts.locator('summary').getByText('Ask for information', { exact: true }));
   assert.equal(await receipts.locator('details[open]').count(), 0);
@@ -158,6 +224,7 @@ try {
   await click('Back to debrief');
   await click('Play again');
   await visible(page.getByText('0 of 3'));
+  await visible(page.getByRole('heading', { name: 'Before you start' }));
   await page.setViewportSize({ width: 390, height: 844 });
   await choose('Simplify order page access');
   assert.equal(await page.getByRole('button', { name: 'Guided' }).getAttribute('aria-pressed'), 'true');
@@ -170,6 +237,7 @@ try {
   await page.getByLabel('What are you still unsure about?').fill('None');
   await click('Submit review');
   await choose('Fix the checkout crash');
+  await visible(page.getByText(/No rule flagged this change.*no flag doesn’t mean safe/));
   await act('Request changes');
   await visible(page.getByRole('heading', { name: 'Round debrief' }));
   await page.waitForFunction(() => window.scrollY === 0);
@@ -183,15 +251,19 @@ try {
   await privacyCase.locator('summary').press('Enter');
   await visible(privacyCase.getByText('No evidence cited.', { exact: true }));
   await visible(privacyCase.getByText(/ownership check stayed in place/));
+  assert.equal(await privacyCase.getByText(/met every requirement/).count(), 0);
   await visible(privacyCase.getByText('Why this suggestion', { exact: true }));
   await visible(privacyCase.getByText(/What to check.*Cite the removed ownership check/));
   const unreviewedDiscount = waiting.locator('.outcome').filter({ hasText: 'Update the discount test' });
   await unreviewedDiscount.locator('summary').click();
   await visible(unreviewedDiscount.getByText('The change stayed open at the end of the round.', { exact: true }));
   assert.equal(await unreviewedDiscount.getByText(/incorrect price|discount bug/).count(), 0);
+  const unreviewedPricing = waiting.locator('.outcome').filter({ hasText: 'Refactor price calculations' });
+  await unreviewedPricing.locator('summary').click();
+  assert.equal(await unreviewedPricing.getByText(/fractional-cent/).count(), 0);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(problems, []);
-  console.log('Two offline rounds passed, including queue filters, evidence tabs, review submission, decision history, and mobile layout.');
+  console.log('Guided demo and two offline Explore rounds passed, including queue filters, evidence tabs, review submission, decision history, and mobile layout.');
 } finally {
   await browser.close();
 }

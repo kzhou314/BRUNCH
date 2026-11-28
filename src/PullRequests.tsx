@@ -15,6 +15,42 @@ export type EvidenceSection = (typeof evidenceTabs)[number]['id'];
 
 const diffMarks = { add: '+', remove: '−', context: ' ' };
 
+type Line = Change['files'][number]['lines'][number];
+
+// Highlight the characters that differ between a removed line and the added
+// line that replaces it, as ordinary diff viewers do. Applies to every PR alike.
+function LineText({ line, lines }: { line: Line; lines: readonly Line[] }) {
+  const partner = line.kind !== 'context'
+    && lines.find((other) => other.number === line.number && other.kind === (line.kind === 'add' ? 'remove' : 'add'));
+  if (!partner) return <code>{line.text}</code>;
+  const [text, other] = [line.text, partner.text];
+  let start = 0;
+  while (start < text.length && start < other.length && text[start] === other[start]) start++;
+  let end = 0;
+  while (end < text.length - start && end < other.length - start && text.at(-1 - end) === other.at(-1 - end)) end++;
+  // Widen to whole words so 900 → 1000 highlights both numbers, not just 9 → 10.
+  const word = (char?: string) => !!char && /\w/.test(char);
+  let stop = text.length - end;
+  while (start > 0 && word(text[start - 1]) && word(text[start])) start--;
+  while (stop < text.length && word(text[stop - 1]) && word(text[stop])) stop++;
+  const changed = text.slice(start, stop);
+  if (!changed) return <code>{text}</code>;
+  return <code>{text.slice(0, start)}<mark className="intraline">{changed}</mark>{text.slice(stop)}</code>;
+}
+
+function Cite({ id, label, checked, locked, onChange }: {
+  id: string; label: string; checked: boolean; locked: boolean; onChange: () => void;
+}) {
+  if (locked && !checked) return <span />;
+  return (
+    <span className={`cite${checked ? ' on' : ''}`}>
+      <input type="checkbox" id={locked ? undefined : `evidence-${id}`} checked={checked} disabled={locked}
+        onChange={onChange} aria-label={`Cite ${label}`} />
+      <span aria-hidden="true">{checked ? '✓ Cited' : '+ Cite'}</span>
+    </span>
+  );
+}
+
 function CheckSummary({ checks }: Pick<Change, 'checks'>) {
   const failed = checks.filter((check) => check.status === 'fail').length;
   const count = failed || checks.length;
@@ -132,7 +168,7 @@ function EvidenceTabs({
 
 export function Review({
   change, record, view, onView, section, onSection, draft, onDraft, onSubmit, onChooseNext,
-  onEvidence, error, closed, highlighted,
+  onEvidence, error, closed, highlighted, headingLevel: Title = 'h1', showTabs = true,
 }: {
   change: Change;
   record?: Decision;
@@ -143,17 +179,28 @@ export function Review({
   draft: Draft;
   onDraft: (draft: Draft) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  onChooseNext: () => void;
+  onChooseNext?: () => void;
   onEvidence: (id: string) => void;
   error: string;
   closed: boolean;
   highlighted: string;
+  headingLevel?: 'h1' | 'h2';
+  showTabs?: boolean;
 }) {
   const flags = flagsFor(change);
   const evidence = evidenceFor(change);
   const locked = !!record || closed;
   const isFlaggedApproval = flags.length > 0 && draft.action === 'approve';
   const selected = record ? record.evidence.map((item) => item.id) : draft.evidence;
+
+  const actionsBar = (
+    <div className="toolbar-actions">
+      <ViewControl view={view} onView={onView} />
+      {!locked && <button type="button" className="button" onClick={() => document.getElementById('review-form-title')?.focus()}>
+        Review changes
+      </button>}
+    </div>
+  );
 
   function changeEvidence(id: string) {
     const next = selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id];
@@ -164,31 +211,33 @@ export function Review({
     <article className="review" aria-labelledby="change-title">
       <header className="review-top">
         <div className="case-heading">
-          <h1 id="change-title" tabIndex={-1}>{change.title} <span className="pr-number">#{change.id}</span></h1>
-          <ViewControl view={view} onView={onView} />
+          <Title id="change-title" tabIndex={-1}>{change.title} <span className="pr-number">#{change.id}</span></Title>
         </div>
         <div className="review-status">
           <PullRequestStateBadge state={pullRequestState(record)} />
-          <span className="review-author">Proposed by a coding agent</span>
-          {record?.action !== 'approve' && <span className="review-author">· {record ? actions[record.action].status : 'Awaiting review'}</span>}
+          <span className="review-author">Proposed by an AI coding agent</span>
+          {record && record.action !== 'approve' && <span className="review-author">· {actions[record.action].status}</span>}
           {change.urgency && record?.action !== 'approve' && <Badge tone="amber">Urgent · Checkout blocked</Badge>}
+          {!showTabs && actionsBar}
         </div>
         <p className="request">{change.request}</p>
       </header>
 
-      <div className="review-toolbar">
+      {showTabs && <div className="review-toolbar">
         <EvidenceTabs change={change} section={section} onSection={onSection} />
-        {!locked && <button type="button" className="button" onClick={() => document.getElementById('review-form-title')?.focus()}>
-          Review changes
-        </button>}
-      </div>
+        {actionsBar}
+      </div>}
 
-      <div id="review-evidence" className="review-evidence" role="tabpanel" tabIndex={0} aria-labelledby={`review-tab-${section}`}>
+      <div id="review-evidence" className="review-evidence" {...(showTabs ? { role: 'tabpanel', tabIndex: 0, 'aria-labelledby': `review-tab-${section}` } : {})}>
+        {flags.length === 0 && <p className="flag-none">No rule flagged this change. Rules only look for four kinds of edits, so no flag doesn’t mean safe.</p>}
         {flags.length > 0 && (
           <section className="flag-list" aria-label="Review flags">
             {flags.map((flag) => (
               <div className="flag" key={`${flag.rule}-${flag.target}`}>
-                <div className="flag-copy"><strong>{rules[flag.rule].label}</strong><p>{rules[flag.rule].explanation}</p></div>
+                <p className="flag-copy">
+                  <strong>{rules[flag.rule].label}</strong> <span>{rules[flag.rule].explanation}</span>{' '}
+                  <span className="flag-caveat">A flag marks where to look. It isn’t a verdict on the change.</span>
+                </p>
                 <button type="button" className="text-button" onClick={() => onEvidence(flag.target)}>
                   View evidence <span aria-hidden="true">↓</span>
                 </button>
@@ -196,7 +245,6 @@ export function Review({
             ))}
           </section>
         )}
-        {!locked && <p className="evidence-tip">Tick a line or check to cite it in your review.</p>}
 
         <div className={`evidence-layout${section === 'overview' ? ' evidence-overview' : ''}`}>
           {section !== 'checks' && (
@@ -225,7 +273,7 @@ export function Review({
                             onChange={() => changeEvidence(line.id)} aria-label={`Cite ${item?.label}`} />
                           <span className="line-number" aria-hidden="true">{line.number}</span>
                           <span className="line-mark" aria-hidden="true">{diffMarks[line.kind]}</span>
-                          <code>{line.text}</code>
+                          <LineText line={line} lines={file.lines} />
                         </label>
                       );
                     })}
@@ -242,14 +290,13 @@ export function Review({
                 {change.checks.map((check) => (
                   <label key={check.id} className={`check-row${selected.includes(check.id) ? ' cited' : ''}${highlighted === check.id ? ' highlighted' : ''}`}
                     id={locked ? `evidence-${check.id}` : undefined} tabIndex={locked ? -1 : undefined}>
-                    <input type="checkbox" id={locked ? undefined : `evidence-${check.id}`} checked={selected.includes(check.id)} disabled={locked}
-                      onChange={() => changeEvidence(check.id)} aria-label={`Cite ${check.title}`} />
-                    <span><strong>{check.title}</strong>{(view === 'guided' || check.status === 'fail') && <small>{check.detail}</small>}</span>
+                    <span><strong>{check.title}</strong><small>{check.detail}</small></span>
                     <span className={`check-result check-${check.status}`}>{check.status === 'pass' ? 'Passed' : 'Failed'}</span>
+                    <Cite id={check.id} label={check.title} checked={selected.includes(check.id)} locked={locked} onChange={() => changeEvidence(check.id)} />
                   </label>
                 ))}
               </div>
-              {view === 'guided' && <p className="check-footnote">Passing tests only cover what was tested.</p>}
+              <p className="check-footnote">Passing checks only cover the situations they test.</p>
             </section>
           )}
         </div>
@@ -263,13 +310,15 @@ export function Review({
             {record.note && <p className="saved-note">{record.note}</p>}
             {record.uncertainty && <p className="saved-note"><strong>Uncertainty</strong> · {record.uncertainty}</p>}
           </div>
-          {!closed && <button type="button" className="button" onClick={onChooseNext}>Choose another change</button>}
+          {!closed && onChooseNext && <button type="button" className="button" onClick={onChooseNext}>Choose another change</button>}
         </div>
       ) : closed ? <p className="panel recorded-review">The round ended before this change received a decision.</p> : (
         <form className="panel decision-form" aria-labelledby="review-form-title" onSubmit={onSubmit}>
-          <div className="section-title">
-            <h2 id="review-form-title" tabIndex={-1}>Submit a review</h2>
-            <span className="citation-count" aria-live="polite">{selected.length > 0 && `${selected.length} cited`}</span>
+          <h2 id="review-form-title" tabIndex={-1}>Submit a review</h2>
+          <div className="cited-summary" aria-live="polite">
+            {selected.length > 0
+              ? <><span className="subtle">Citing</span>{evidence.filter((item) => selected.includes(item.id)).map((item) => <span className="cited-chip" key={item.id}>{item.label}</span>)}</>
+              : <span className="subtle">Tick a code line or use <strong>+ Cite</strong> on a check above to cite it as evidence.</span>}
           </div>
           <fieldset className="choices">
             <legend className="sr-only">Review decision</legend>
@@ -282,11 +331,12 @@ export function Review({
           </fieldset>
           {draft.action && (
             <div className="note-fields">
-              {draft.action === 'approve' && <p className="section-description">
-                {isFlaggedApproval
-                  ? 'To approve this flagged change, cite a line or test and fill in both fields.'
-                  : 'Submitting this approval sends the change live in the practice shop.'}
-              </p>}
+              {isFlaggedApproval && <ul className="requirements" aria-label="Needed to approve a flagged change">
+                {([['Evidence cited', selected.length > 0], ['Explanation', !!draft.note.trim()], ['Uncertainty stated', !!draft.uncertainty.trim()]] as const).map(([name, met]) => (
+                  <li key={name} className={met ? 'met' : undefined}><span aria-hidden="true">{met ? '✓' : '○'}</span>{name}<span className="sr-only">{met ? ', done' : ', needed'}</span></li>
+                ))}
+              </ul>}
+              {draft.action === 'approve' && !isFlaggedApproval && <p className="section-description">Submitting this approval sends the change live in the practice shop.</p>}
               <label htmlFor="review-note">
                 {draft.action === 'inquire' ? 'What information would help?' : isFlaggedApproval ? 'What did you check, and why approve?' : 'Review note'}
                 {!isFlaggedApproval && <span className="subtle"> · Optional</span>}

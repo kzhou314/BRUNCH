@@ -33,6 +33,7 @@ export type Change = {
     followUp: string;
     mergedImpact?: string;
     heldImpact?: string;
+    missingCheck?: { title: string; result: string };
   };
   claims: readonly string[];
 };
@@ -169,6 +170,15 @@ export type PullRequestState = 'Open' | 'Merged';
 
 export function pullRequestState(decision?: Decision): PullRequestState {
   return decision?.action === 'approve' ? 'Merged' : 'Open';
+}
+
+// Debrief-only explanation of what a completed record does and does not establish.
+export function lessonFor(change: Change, decision?: Decision): string | undefined {
+  if (decision?.action !== 'approve' || !change.truth.problem) return undefined;
+  if (flagsFor(change).length) {
+    return 'Your approval met every requirement: cited evidence, an explanation, and your uncertainty. The problem still went live. The record shows what you relied on, so a teammate can follow up. It can’t show that the review was enough.';
+  }
+  return 'No rule flagged this change, and its checks passed. Neither meant it was safe.';
 }
 
 export function outcomeFor(change: Change, decision?: Decision): { state: PullRequestState; consequence: string; concern?: string } {
