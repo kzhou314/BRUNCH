@@ -40,6 +40,27 @@ function Help({ dialogRef }: { dialogRef: React.RefObject<HTMLDialogElement | nu
   );
 }
 
+const primer = [
+  ['An AI coding agent wrote these changes.', 'It read the shop’s code, edited files, and ran tests on its own. Each change is a pull request (PR): a proposal waiting for a person to review it.'],
+  ['Passing checks aren’t the whole story.', 'A check only tests the situations someone wrote it for. A change can pass every check and still harm customers.'],
+  ['You decide what merges.', 'Nothing goes live unless a named person approves it. Flags point you to code worth a closer look. They aren’t verdicts.'],
+  ['Then see what happened.', 'You have time for three reviews. Afterward, see what your decisions meant for the shop and its customers.'],
+] as const;
+
+function Primer({ onHide }: { onHide: () => void }) {
+  return (
+    <section className="primer" aria-labelledby="primer-title">
+      <div className="primer-top">
+        <h2 id="primer-title">Before you start</h2>
+        <button type="button" className="text-button" onClick={onHide}>Hide</button>
+      </div>
+      <ol>
+        {primer.map(([title, body]) => <li key={title}><strong>{title}</strong> {body}</li>)}
+      </ol>
+    </section>
+  );
+}
+
 function DecisionLog({
   records, onEvidence, onReview, onReturn,
 }: {
@@ -112,6 +133,7 @@ function App() {
   const [error, setError] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const [highlighted, setHighlighted] = useState('');
+  const [showPrimer, setShowPrimer] = useState(true);
   const help = useRef<HTMLDialogElement>(null);
   const change = queue.find((item) => item.id === current)!;
   const draft = drafts[current] ?? emptyDraft;
@@ -182,6 +204,7 @@ function App() {
     setAnnouncement('');
     setHighlighted('');
     setReviewer('Dana');
+    setShowPrimer(true);
     navigate('queue');
   }
 
@@ -215,7 +238,7 @@ function App() {
                 ? 'Your round is complete. You can still open any pull request and inspect its evidence.'
                 : 'Choose three AI-written changes for a fictional shop. Every change needs human approval.'
               : page === 'log'
-                ? 'See who made each decision, what they cited, and what they were still unsure about.'
+                ? 'Who made each decision, what they cited, and what they were still unsure about. A record makes a decision traceable. It can’t prove the review was careful.'
                 : 'Compare your submitted reviews with the suggested responses.'}</p>
           </div>
           {page === 'queue' && roundPanel}
@@ -225,6 +248,7 @@ function App() {
           </div>}
         </div>}
         <div className="sr-only" role="status">{announcement}</div>
+        {page === 'queue' && showPrimer && records.length === 0 && <Primer onHide={() => setShowPrimer(false)} />}
         {page === 'queue' && <Queue records={records} onChoose={chooseCase} />}
         {page === 'review' && (
           <>

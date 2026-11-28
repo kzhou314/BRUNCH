@@ -1,4 +1,4 @@
-import { actions, outcomeFor, queue, type Change, type Decision } from './gate.ts';
+import { actions, lessonFor, outcomeFor, queue, type Change, type Decision } from './gate.ts';
 import { PullRequestStateBadge } from './review-ui.tsx';
 
 type OpenEvidence = (caseId: number, target: string) => void;
@@ -17,6 +17,8 @@ function ResultRow({
 }) {
   const recommendation = change.truth.recommendedAction;
   const suggestedReview = recommendation === 'approve' ? 'Approve' : actions[recommendation].label;
+  const lesson = lessonFor(change, record);
+  const missing = change.truth.missingCheck;
 
   return (
     <li className="outcome">
@@ -47,8 +49,13 @@ function ResultRow({
             {outcome.consequence}
           </p>
           {record && <div className="outcome-feedback">
+            {lesson && <p className="outcome-lesson">{lesson}</p>}
             <p><strong>Why this suggestion</strong> {change.truth.finding}</p>
             <p><strong>What to check</strong> {change.truth.followUp}</p>
+            {missing && <div className="missing-check">
+              <p><strong>A check this PR didn’t include</strong> <span className="subtle">Scripted result for this scenario. Brunch didn’t write or run it.</span></p>
+              <p>{missing.title} · <span className="check-fail">{missing.result}</span></p>
+            </div>}
             <div className="feedback-citations">
               {record.evidence.length > 0 ? <>
                 <strong>Cited evidence</strong>
@@ -126,6 +133,16 @@ export function Debrief({
             {waiting.map((row) => <ResultRow key={row.change.id} {...row} onEvidence={onEvidence} />)}
           </ul>
         </section>
+      </section>
+
+      <section className="panel limits" aria-labelledby="limits-title">
+        <h2 id="limits-title">What Brunch did and didn’t do</h2>
+        <ul>
+          <li>Every merge in this round needed your approval. No flag, check, or deadline could approve a change for you.</li>
+          <li>Flags pointed to code worth a closer look. They didn’t decide whether a change was safe, and no flag didn’t mean safe.</li>
+          <li>Your record shows what you cited and why. It makes a decision traceable, not correct.</li>
+          <li>These are scripted cases for a fictional shop. They show how a decision leads to a consequence, not how often real reviews go wrong.</li>
+        </ul>
       </section>
     </div>
   );

@@ -7,9 +7,9 @@ The November 13 submitted CT3 note supersedes the earlier two-policy comparison.
 1. Every synthetic PR starts open. An explicit approval submitted by a named simulated human is the only supported action that merges a change. Risk, urgency, test results, time, view switches, and reset cannot authorize a merge. `Request changes` and `Ask for information` leave it open.
 2. Four deterministic rules flag changed permission logic, edits to existing tests, sensitive settings, and failed checks. Show actual rule reasons and allow inspection of source evidence. Unflagged status does not certify safety. The checkout fix is urgent regardless of flag status.
 3. Flagged approval requires at least one valid PR-specific evidence ID, a nonblank reviewer explanation, and explicit uncertainty (including “None”). Record the actor, PR, action, view, flags, checks, citations, note and uncertainty. A citation can be inadequate; never infer care or honesty from it. Nonapproval decisions can also include notes or citations.
-4. Guided and compact modes share draft state, evidence IDs, flags, approval validation and decision history. Guided adds plain-language annotations; compact omits explanatory material. Important evidence must remain accessible (the current app permits switching to guided for passing-check details).
+4. Guided and compact modes share draft state, evidence IDs, flags, approval validation and decision history. Guided adds plain-language diff annotations; compact omits them. Evidence is identical in both: every check shows what it tested, and both state the limits of flags and passing checks.
 5. Three submitted decisions complete a short practice round; other PRs remain open. The debrief shows reviewed cases' scripted outcomes and suggested reviews. Do not expose hidden truth or suggested decisions on the predecision screen, or award speed, points or rank. Counts are descriptive. Replay resets the session. The round cap is an exercise parameter, not a merge policy; a longer round is optional future work, not a CT3 requirement.
-6. Keep the original eight synthetic cases and local fixtures. No real GitHub integration, model API, vulnerability classifier, automated test generation, or new backend. The current order-access fixture suggests an additional permission check rather than executing it. If enhanced, distinguish original tests from supplemental fixture evidence.
+6. Keep the original eight synthetic cases and local fixtures. No real GitHub integration, model API, vulnerability classifier, automated test generation, or new backend. #105 and #108 carry a debrief-only `truth.missingCheck`: the check the PR did not include, with a scripted result. It is shown only after the case is reviewed, labeled “Scripted result for this scenario. Brunch didn’t write or run it.” It never appears among the PR’s checks, flags or citable evidence.
 
 ## Fixture traceability (developer/debrief only)
 
@@ -36,8 +36,8 @@ The workshop personas contextualize these fixtures. Priya rubber-stamps changes;
 | H2 | Approve routine change | One human-attributed merge |
 | H3 | Request changes / ask for information | Distinct review actions, PR still open |
 | H4 | Flagged approval missing evidence, note or uncertainty | Validation blocks submission with useful error |
-| H5 | Only nonexistent or foreign PR citation supplied | Blocked at decision layer; valid/invalid mixture currently normalizes to valid IDs only |
-| H6 | Flagged approval with valid citation but poor reasoning | Log faithfully records it; harmful fixture can still merge and reveal harm |
+| H5 | Only nonexistent or foreign PR citation supplied | Blocked at decision layer; a valid/invalid mixture keeps only the valid IDs (decided and tested; the UI cannot produce invalid IDs) |
+| H6 | Flagged approval with valid citation but poor reasoning | Log faithfully records it; harmful fixture can still merge and reveal harm; debrief states the record met every requirement but could not show the review was enough |
 | H7 | Switch modes during review | Same approval rules, citations and drafts survive; evidence remains accessible |
 | H8 | Inspect #105 and #108 before deciding | Existing checks and flags visible; no predecision truth, no guarantee of safety; no claimed executed auxiliary test |
 | H9 | Approve harmful case; reject harmless case; leave urgent case waiting | Actual simulated harm, rework and delay described; no guessed counterfactual human outcome |

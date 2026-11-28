@@ -14,7 +14,7 @@ Presentation: Thursday, December 3, 2026, 2–4 PM, TCS Hall Lobby. Final delive
 | 8:00–9:00 | Show actual decision history and case-specific outcome. Explain what a record does and does not establish. |
 | 9:00–10:00 | State the benefit and limitations; invite questions. |
 
-In the current build, the debrief opens only after the third decision. Use the exact README walkthrough; reset before the next visitor. The privacy case suggests a cross-customer check in the debrief rather than running one. For the deliberate failure replay, approve #105 using only the own-order test as a citation and show the recorded but harmful decision. Do not claim automatic code analysis, test generation, live merge, or empirical impact. For a meaningful baseline, show what an ordinary diff and passing tests tell the reviewer before the extra evidence, but don't claim a person would have made a particular decision under the baseline.
+In the current build, the debrief opens only after the third decision. Use the exact README walkthrough; reset before the next visitor. **Privacy-check narration.** The workshop slides showed a targeted permission check failing. In the final build, the reviewer sees only the PR’s two passing original checks. After the decision, the debrief shows the cross-customer check the PR didn’t include, labeled as a scripted result that Brunch didn’t write or run. Say this plainly if asked: we moved the check after the decision so that the case tests whether a reviewer notices the gap, and so we don’t imply automated security-test generation. For the deliberate failure replay, approve #105 using only the own-order test as a citation and show the recorded but harmful decision. Do not claim automatic code analysis, test generation, live merge, or empirical impact. For a meaningful baseline, show what an ordinary diff and passing tests tell the reviewer before the extra evidence, but don't claim a person would have made a particular decision under the baseline.
 
 ## Likely questions
 
@@ -23,7 +23,7 @@ In the current build, the debrief opens only after the third decision. Use the e
 - Could the record be gamed? Yes; a linked artifact helps later scrutiny, not proof of review quality.
 - Will it burden skilled reviewers? Compact mode removes unnecessary explanations but retains the approval requirements; delays still exist. We need observed usability evidence.
 - What if no flag fires? No assurance of safety; use the pricing regression example.
-- Is a targeted check real? Explain exactly whether it is fixture evidence or an actual runnable check; do not conflate them.
+- Is a targeted check real? No. It is a scripted fixture result shown in the debrief and labeled as such. Brunch runs no tests.
 
 ## Freeze and handoff
 

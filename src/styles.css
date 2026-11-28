@@ -65,6 +65,14 @@ h1 { font: 650 clamp(2.4rem, 4.4vw, 3.55rem)/1.06 var(--headline); letter-spacin
 .round-progress strong { color: var(--ink); }
 .intro-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
+.primer { margin-bottom: 16px; padding: 14px 18px 16px; border: 1px solid var(--stroke); border-radius: 9px; background: var(--wash); }
+.primer-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.primer h2 { font: 650 1.12rem/1.25 var(--headline); }
+.primer ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 22px; margin: 9px 0 0; padding: 0; list-style: none; counter-reset: primer; }
+.primer li { counter-increment: primer; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+.primer li::before { content: counter(primer); display: grid; place-items: center; width: 22px; height: 22px; margin-bottom: 5px; border-radius: 50%; background: var(--ink); color: var(--panel); font-size: .75rem; font-weight: 700; }
+.primer li strong { display: block; color: var(--ink); font-weight: 680; }
+
 .panel { min-width: 0; border: 1px solid var(--stroke); border-radius: 9px; background: var(--panel); }
 .queue-toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 15px; background: var(--wash); border-radius: 8px 8px 0 0; }
 .queue-toolbar button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 9px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--muted); font-size: .89rem; font-weight: 650; }
@@ -117,6 +125,8 @@ h1 { font: 650 clamp(2.4rem, 4.4vw, 3.55rem)/1.06 var(--headline); letter-spacin
 .evidence-layout { display: grid; gap: 18px; }
 .evidence-overview { grid-template-columns: minmax(0, 1.72fr) minmax(240px, 1fr); align-items: start; }
 .flag-list { display: grid; gap: 6px; }
+.flag-caveat, .flag-none { color: var(--muted); font-size: .84rem; }
+.flag-none { padding: 8px 13px; border-left: 2px solid var(--stroke); background: var(--wash); }
 .flag { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 9px 13px; background: var(--rust-wash); border-left: 2px solid var(--rust); }
 .flag-copy strong { color: var(--rust); font-size: .93rem; }
 .flag-copy p { color: var(--muted); font-size: .86rem; line-height: 1.4; }
@@ -244,6 +254,11 @@ details[open] > .result-row .result-chevron::before { margin: -2px 0 0; transfor
 .outcome-feedback p strong { margin-right: 4px; }
 .feedback-citations { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: .8rem; }
 .feedback-citations .text-button { font-size: inherit; }
+.outcome-lesson { padding: 7px 10px; border-left: 2px solid var(--rust); background: var(--rust-wash); color: var(--ink); }
+.missing-check { margin-top: 4px; padding: 7px 10px; border: 1px dashed var(--stroke); border-radius: 5px; }
+.missing-check .subtle { font-size: .78rem; }
+.limits { padding: 14px 18px; }
+.limits ul { display: grid; gap: 4px; margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: .88rem; }
 summary { color: var(--blue); font-size: .87rem; font-weight: 650; cursor: pointer; }
 
 .help-dialog { width: min(580px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 22px; border: 1px solid var(--stroke); border-radius: 9px; background: var(--panel); color: var(--ink); }
@@ -264,6 +279,7 @@ summary { color: var(--blue); font-size: .87rem; font-weight: 650; cursor: point
 
 @media (max-width: 800px) {
   .case-heading { flex-wrap: wrap; }
+  .primer ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .evidence-overview { grid-template-columns: 1fr; }
 }
 
@@ -285,6 +301,7 @@ summary { color: var(--blue); font-size: .87rem; font-weight: 650; cursor: point
   .result-row :is(.result-state, .result-review, .result-recommendation) { align-self: start; }
   .result-row .result-unavailable { display: none; }
   .outcome-detail { padding-inline: 29px 11px; }
+  .primer ol { grid-template-columns: 1fr; }
   .queue-toolbar { padding-inline: 10px; }
   .queue-group { padding-inline: 13px; }
   .queue-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title arrow" "labels checks"; padding-inline: 13px; gap: 5px 8px; }

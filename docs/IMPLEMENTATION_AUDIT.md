@@ -39,3 +39,35 @@ The prototype already implements the core revised alignment strategy. Do not reb
 | Three independent visitors | Not performed in this handoff; collect actual observations |
 
 The smoke test exercises a shipped artifact; it does not establish that a fresh build matches the artifact. Do not edit bundled HTML directly. Rebuild on the supported runtime after changing source. A team member must review all changes before merge.
+
+## Final-week update — November 27, 2026
+
+Branch `final-demo-polish`, based on `c258f39`. Runtime: Node 24.21.0, npm 12.0.2 (satisfies `>=22.18`), macOS, installed Chrome.
+
+### Status of the gaps above
+
+| Gap | Resolution |
+| --- | --- |
+| 1. Privacy-check wording | Kept #105's two passing original checks before the decision. Added debrief-only `truth.missingCheck` to #105 and #108, labeled “Scripted result for this scenario. Brunch didn’t write or run it.” It is not a flag, check or citable evidence. Narration is in FINAL_DEMO.md. |
+| 2. Limits where decisions happen | Both views now say “A flag marks where to look. It isn’t a verdict,” or, for unflagged PRs, “no flag doesn’t mean safe,” plus “Passing checks only cover the situations they test.” The log intro now says that a record makes a decision traceable but can’t prove the review was careful. |
+| 3. Compact evidence parity | Check details (what each check tested) show in both views; compact omits only the plain-language diff summary. |
+| 4. Evidence semantics | Kept normalization: mixed valid/invalid IDs keep only the valid ones; invalid-only IDs are blocked. A regression test covers this. Unchanged context lines remain citable because citing what was *not* changed can be meaningful. |
+| 5. Round limit | Unchanged; still three decisions. |
+| 6. Reproducibility / visitors | Clean install, build, unit and browser suites run below. No visitor rehearsals were run in this pass. |
+
+### Other changes from an independent walkthrough
+
+- A first-time visitor saw eight PRs with no explanation of agents, PRs or why passing checks fall short unless they opened **How it works**. The queue now shows a four-point **Before you start** panel before the first decision. **Hide** dismisses it; it is not a gate and reappears on **Play again** for the next visitor.
+- The CT3 map 1 lesson (a complete record ≠ an adequate review) was only in the README. The debrief now states it when a flagged harmful change is approved with all required fields, and states “no flag … didn’t mean safe” when an unflagged harmful change is approved (`lessonFor` in `gate.ts`).
+- The debrief ends with **What Brunch did and didn’t do**: human authority, flags as cues, traceability not correctness, and synthetic scope.
+
+### Executed verification
+
+| Command / exercise | Result |
+| --- | --- |
+| `npm ci` | PASS |
+| `npm run build` on the unmodified base commit | PASS; the rebuilt `Brunch.html` was byte-identical to the checked-in file |
+| `npm run build` after changes | PASS (type-check and bundle) |
+| `npm test` | PASS — 8/8, including 9,072 ordered paths, mixed-citation normalization, debrief lessons, and missing checks kept out of reviewer evidence |
+| `npm run test:browser` | PASS — two offline rounds loaded from `file://` with zero page errors and zero HTTP(S) requests, including primer, compact check details, harmful compliant approval lesson, labeled missing check, limits panel, replay, and 390 px layout |
+| Visitor rehearsals (H12) | Not run. Record actual observations from team rehearsals. |

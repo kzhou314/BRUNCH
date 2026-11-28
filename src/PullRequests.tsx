@@ -184,6 +184,7 @@ export function Review({
       </div>
 
       <div id="review-evidence" className="review-evidence" role="tabpanel" tabIndex={0} aria-labelledby={`review-tab-${section}`}>
+        {flags.length === 0 && <p className="flag-none">No rule flagged this change. Rules only look for four kinds of edits, so no flag doesn’t mean safe.</p>}
         {flags.length > 0 && (
           <section className="flag-list" aria-label="Review flags">
             {flags.map((flag) => (
@@ -194,6 +195,7 @@ export function Review({
                 </button>
               </div>
             ))}
+            <p className="flag-caveat">A flag marks where to look. It isn’t a verdict on the change.</p>
           </section>
         )}
         {!locked && <p className="evidence-tip">Tick a line or check to cite it in your review.</p>}
@@ -244,12 +246,12 @@ export function Review({
                     id={locked ? `evidence-${check.id}` : undefined} tabIndex={locked ? -1 : undefined}>
                     <input type="checkbox" id={locked ? undefined : `evidence-${check.id}`} checked={selected.includes(check.id)} disabled={locked}
                       onChange={() => changeEvidence(check.id)} aria-label={`Cite ${check.title}`} />
-                    <span><strong>{check.title}</strong>{(view === 'guided' || check.status === 'fail') && <small>{check.detail}</small>}</span>
+                    <span><strong>{check.title}</strong><small>{check.detail}</small></span>
                     <span className={`check-result check-${check.status}`}>{check.status === 'pass' ? 'Passed' : 'Failed'}</span>
                   </label>
                 ))}
               </div>
-              {view === 'guided' && <p className="check-footnote">Passing tests only cover what was tested.</p>}
+              <p className="check-footnote">Passing checks only cover the situations they test.</p>
             </section>
           )}
         </div>
