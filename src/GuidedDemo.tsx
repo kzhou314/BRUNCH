@@ -26,6 +26,30 @@ const stops = [
   },
 ] as const satisfies readonly { caseId: number; reviewer: string; role: string; view: View; situation: string; brunch: string; after: string }[];
 
+const glossary = {
+  'pull request': 'A proposed change to shared code. Someone has to review it before it can merge.',
+  merge: 'Accept a pull request into the shared code. In this demo, a merged change goes live in the shop.',
+} as const;
+
+// A term with a dotted underline; hovering, focusing, or clicking shows its definition.
+function Term({ word, children }: { word: keyof typeof glossary; children: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="term-wrap" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" className="term" aria-expanded={open} aria-describedby={open ? `term-${word}` : undefined}
+        onClick={() => setOpen(!open)} onBlur={() => setOpen(false)}
+        onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); }}>{children}</button>
+      {open && <span role="tooltip" id={`term-${word}`} className="term-pop">{glossary[word]}</span>}
+    </span>
+  );
+}
+
+const pipeline = [
+  { name: 'AI agent', body: 'Edits the shop’s code and runs its tests', tone: 'agent' },
+  { name: 'Brunch + you', body: 'Brunch flags code to check. Only you can approve.', tone: 'you' },
+  { name: 'Live shop', body: 'Approved changes merge and go live', tone: 'live' },
+] as const;
+
 const stepNames = ['The problem', ...stops.map(({ reviewer }) => reviewer), 'What it shows'];
 const last = stepNames.length - 1;
 
@@ -36,7 +60,7 @@ function focusTop(id: string) {
   });
 }
 
-export function GuidedDemo({ onRestart, onExplore }: { onRestart: () => void; onExplore: () => void }) {
+export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
   const [step, setStep] = useState(0);
   const [records, setRecords] = useState<Decision[]>([]);
   const [drafts, setDrafts] = useState<Partial<Record<number, Draft>>>({});
@@ -97,18 +121,19 @@ export function GuidedDemo({ onRestart, onExplore }: { onRestart: () => void; on
             </li>
           ))}
         </ol>
-        <div className="guide-actions">
-          <button type="button" className="button" onClick={onRestart}>Restart demo</button>
-          <button type="button" className="button" onClick={onExplore}>Explore Brunch</button>
-        </div>
       </div>
 
       {step === 0 && (
         <section className="panel guide-card" aria-labelledby="guide-step-title">
-          <h1 id="guide-step-title" tabIndex={-1}>Who approves AI-written code?</h1>
-          <p>An AI coding agent can read a codebase, edit files, and run tests on its own. Each change it proposes is a <strong>pull request</strong>: a proposal that someone approves before it <strong>merges</strong> into the shared code. In this demo, merging means the change goes live in a fictional online shop.</p>
-          <p>Passing tests don’t settle whether a change is acceptable, and reviewers have limited time. Brunch keeps a person’s approval required for every merge. It flags changes worth a closer look and records what the reviewer relied on.</p>
-          <p>You’ll take the seats of three reviewers from our scenarios. Each decision is yours, and none is graded. After each one, see what happened.</p>
+          <h1 id="guide-step-title" tabIndex={-1}>Who approves <span className="nowrap">AI-written</span> code?</h1>
+          <p className="guide-lede">AI agents write code and send it as a <Term word="pull request">pull request</Term>. A person decides whether it can <Term word="merge">merge</Term>.</p>
+          <ol className="pipeline" aria-label="How a change reaches the shop">
+            {pipeline.map(({ name, body, tone }) => (
+              <li key={name} className={`pipeline-${tone}`}><strong>{name}</strong><span>{body}</span></li>
+            ))}
+          </ol>
+          <p className="guide-warning">A change can pass every test and still break the shop.</p>
+          <p>Step into the shoes of <strong>Priya</strong>, <strong>Marcus</strong>, and <strong>Dana</strong>. Each call is yours and nothing is graded. See what happens after each one.</p>
           <div className="guide-next"><button type="button" className="button primary" onClick={() => goTo(1)}>Start with Priya</button></div>
         </section>
       )}
@@ -167,7 +192,6 @@ export function GuidedDemo({ onRestart, onExplore }: { onRestart: () => void; on
           </section>
           <Limits />
           <div className="guide-next">
-            <button type="button" className="button" onClick={onRestart}>Restart demo</button>
             <button type="button" className="button primary" onClick={onExplore}>Explore all eight changes</button>
           </div>
         </>

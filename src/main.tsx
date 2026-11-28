@@ -263,12 +263,18 @@ function App() {
             <button className="nav-button" aria-current={page === 'log' ? 'page' : undefined} onClick={() => navigate('log')}>Decision log</button>
             {closed && <button className="nav-button" aria-current={page === 'debrief' ? 'page' : undefined} onClick={() => navigate('debrief')}>Debrief</button>}
           </nav>}
-          <button className="nav-button help-button" onClick={() => help.current?.showModal()}>How it works</button>
+          <div className="header-actions">
+            {mode === 'guided' && <>
+              <button className="nav-button" onClick={() => enter('guided')}><span aria-hidden="true">↺ </span>Restart demo</button>
+              <button className="nav-button" onClick={() => enter('explore')}>Explore Brunch</button>
+            </>}
+            <button className="nav-button" onClick={() => help.current?.showModal()}>How it works</button>
+          </div>
         </div>
       </header>
       <main className="container">
         {mode === 'landing' && <Landing onGuided={() => enter('guided')} onExplore={() => enter('explore')} />}
-        {mode === 'guided' && <GuidedDemo key={guidedRun} onRestart={() => enter('guided')} onExplore={() => enter('explore')} />}
+        {mode === 'guided' && <GuidedDemo key={guidedRun} onExplore={() => enter('explore')} />}
         {mode === 'explore' && <>
         {page !== 'review' && <div className="intro">
           <div>
