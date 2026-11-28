@@ -7,13 +7,13 @@ import { Limits, ResultRow } from './Debrief.tsx';
 // The persona frames the situation; the visitor makes the decision.
 const stops = [
   {
-    caseId: 106, reviewer: 'Priya', role: 'The rubber stamp', view: 'guided',
-    situation: 'Long queue. Usually approves once the checks are green.',
+    caseId: 106, reviewer: 'Priya', scenario: 'Discount test update', view: 'guided',
+    situation: 'Priya has a long queue and usually approves once the checks pass.',
     after: () => 'The flag pointed to the edited test. Approving a flagged change requires a citation, an explanation, and any remaining uncertainty.',
   },
   {
-    caseId: 103, reviewer: 'Marcus', role: 'The gatekeeper', view: 'compact',
-    situation: 'Sends back almost anything he hasn’t verified himself. Opens in Compact view: fewer explanations, same approval rules.',
+    caseId: 103, reviewer: 'Marcus', scenario: 'Urgent checkout fix', view: 'compact',
+    situation: 'Marcus usually sends changes back unless he’s checked them himself. You start in Compact view, with fewer explanations and the same approval rules.',
     after: ({ view }) => {
       const guidance = view === 'compact'
         ? 'Compact view showed the evidence with less guidance.'
@@ -22,11 +22,11 @@ const stops = [
     },
   },
   {
-    caseId: 105, reviewer: 'Dana', role: 'Order details page update', view: 'guided',
+    caseId: 105, reviewer: 'Dana', scenario: 'Order details page update', view: 'guided',
     situation: 'The coding agent proposes a change to make the page load faster. Both automated checks pass.',
     after: () => 'Brunch pointed to the removed line and required a record for any approval. It didn’t run new tests, and the record can’t show whether the review was careful.',
   },
-] as const satisfies readonly { caseId: number; reviewer: string; role: string; view: View; situation: string; after: (record: Decision) => string }[];
+] as const satisfies readonly { caseId: number; reviewer: string; scenario: string; view: View; situation: string; after: (record: Decision) => string }[];
 
 const glossary = {
   'pull request': 'A proposed change to shared code. Someone has to review it before it can merge.',
@@ -148,7 +148,7 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
             <span className="avatar" aria-hidden="true">{stop.reviewer[0]}</span>
             <div>
               <h1 id="guide-step-title" tabIndex={-1}>You’re reviewing as {stop.reviewer}</h1>
-              <p><strong>{stop.role}.</strong> {stop.situation}</p>
+              <p><strong>{stop.scenario}.</strong> {stop.situation}</p>
             </div>
           </section>
           <Review change={change} record={record} view={view} onView={setView} draft={drafts[change.id] ?? emptyDraft}
