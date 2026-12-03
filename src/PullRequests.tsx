@@ -168,7 +168,7 @@ function EvidenceTabs({
 
 export function Review({
   change, record, view, onView, section, onSection, draft, onDraft, onSubmit, onChooseNext,
-  onEvidence, error, closed, highlighted, headingLevel: Title = 'h1', showTabs = true,
+  onEvidence, error, closed, highlighted, headingLevel: Title = 'h1', showTabs = true, originalEvidenceOnly = false,
 }: {
   change: Change;
   record?: Decision;
@@ -186,14 +186,16 @@ export function Review({
   highlighted: string;
   headingLevel?: 'h1' | 'h2';
   showTabs?: boolean;
+  originalEvidenceOnly?: boolean;
 }) {
   const flags = flagsFor(change);
   const evidence = evidenceFor(change);
   const locked = !!record || closed;
   const isFlaggedApproval = flags.length > 0 && draft.action === 'approve';
-  const selected = record ? record.evidence.map((item) => item.id) : draft.evidence;
+  const selected = originalEvidenceOnly ? [] : record ? record.evidence.map((item) => item.id) : draft.evidence;
+  const EvidenceRow = originalEvidenceOnly ? 'div' : 'label';
 
-  const actionsBar = (
+  const actionsBar = !originalEvidenceOnly && (
     <div className="toolbar-actions">
       <ViewControl view={view} onView={onView} />
       {!locked && <button type="button" className="button" onClick={() => document.getElementById('review-form-title')?.focus()}>
@@ -208,7 +210,7 @@ export function Review({
   }
 
   return (
-    <article className="review" aria-labelledby="change-title">
+    <article className={originalEvidenceOnly ? 'review original-evidence' : 'review'} aria-labelledby="change-title">
       <header className="review-top">
         <div className="case-heading">
           <Title id="change-title" tabIndex={-1}>{change.title} <span className="pr-number">#{change.id}</span></Title>
@@ -229,8 +231,8 @@ export function Review({
       </div>}
 
       <div id="review-evidence" className="review-evidence" {...(showTabs ? { role: 'tabpanel', tabIndex: 0, 'aria-labelledby': `review-tab-${section}` } : {})}>
-        {flags.length === 0 && <p className="flag-none">No rule flagged this change. Rules only look for four kinds of edits, so no flag doesn’t mean safe.</p>}
-        {flags.length > 0 && (
+        {!originalEvidenceOnly && flags.length === 0 && <p className="flag-none">No rule flagged this change. Brunch checks a short list of signals, so other issues can still be present.</p>}
+        {!originalEvidenceOnly && flags.length > 0 && (
           <section className="flag-list" aria-label="Review flags">
             {flags.map((flag) => (
               <div className="flag" key={`${flag.rule}-${flag.target}`}>
@@ -250,7 +252,7 @@ export function Review({
           {section !== 'checks' && (
             <section className="evidence-section" aria-labelledby="diff-title">
               <h2 id="diff-title">Files changed</h2>
-              {view === 'guided' && <p className="section-description">{change.annotation}</p>}
+              {!originalEvidenceOnly && view === 'guided' && <p className="section-description">{change.annotation}</p>}
               {change.files.map((file) => {
                 const added = file.lines.filter((line) => line.kind === 'add').length;
                 const removed = file.lines.filter((line) => line.kind === 'remove').length;
@@ -266,15 +268,15 @@ export function Review({
                     {file.lines.map((line) => {
                       const item = evidence.find((entry) => entry.id === line.id);
                       return (
-                        <label key={line.id}
+                        <EvidenceRow key={line.id}
                           className={`diff-line diff-${line.kind}${selected.includes(line.id) ? ' cited' : ''}${highlighted === line.id ? ' highlighted' : ''}`}
                           id={locked ? `evidence-${line.id}` : undefined} tabIndex={locked ? -1 : undefined}>
-                          <input type="checkbox" id={locked ? undefined : `evidence-${line.id}`} checked={selected.includes(line.id)} disabled={locked}
-                            onChange={() => changeEvidence(line.id)} aria-label={`Cite ${item?.label}`} />
+                          {!originalEvidenceOnly && <input type="checkbox" id={locked ? undefined : `evidence-${line.id}`} checked={selected.includes(line.id)} disabled={locked}
+                            onChange={() => changeEvidence(line.id)} aria-label={`Cite ${item?.label}`} />}
                           <span className="line-number" aria-hidden="true">{line.number}</span>
                           <span className="line-mark" aria-hidden="true">{diffMarks[line.kind]}</span>
                           <LineText line={line} lines={file.lines} />
-                        </label>
+                        </EvidenceRow>
                       );
                     })}
                   </div>
@@ -288,21 +290,21 @@ export function Review({
               <div className="section-title"><h2 id="checks-title">Checks</h2><CheckSummary checks={change.checks} /></div>
               <div className="check-list">
                 {change.checks.map((check) => (
-                  <label key={check.id} className={`check-row${selected.includes(check.id) ? ' cited' : ''}${highlighted === check.id ? ' highlighted' : ''}`}
+                  <EvidenceRow key={check.id} className={`check-row${selected.includes(check.id) ? ' cited' : ''}${highlighted === check.id ? ' highlighted' : ''}`}
                     id={locked ? `evidence-${check.id}` : undefined} tabIndex={locked ? -1 : undefined}>
                     <span><strong>{check.title}</strong><small>{check.detail}</small></span>
                     <span className={`check-result check-${check.status}`}>{check.status === 'pass' ? 'Passed' : 'Failed'}</span>
-                    <Cite id={check.id} label={check.title} checked={selected.includes(check.id)} locked={locked} onChange={() => changeEvidence(check.id)} />
-                  </label>
+                    {!originalEvidenceOnly && <Cite id={check.id} label={check.title} checked={selected.includes(check.id)} locked={locked} onChange={() => changeEvidence(check.id)} />}
+                  </EvidenceRow>
                 ))}
               </div>
-              <p className="check-footnote">Passing checks only cover the situations they test.</p>
+              {!originalEvidenceOnly && <p className="check-footnote">Passing checks only cover the situations they test.</p>}
             </section>
           )}
         </div>
       </div>
 
-      {record ? (
+      {originalEvidenceOnly ? null : record ? (
         <div className="panel recorded-review">
           <div>
             <h2 id="recorded-title" tabIndex={-1}>Decision recorded</h2>
