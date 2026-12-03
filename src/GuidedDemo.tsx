@@ -78,6 +78,7 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
   const [view, setView] = useState<View>('guided');
   const [highlighted, setHighlighted] = useState('');
   const [error, setError] = useState('');
+  const [originalEvidenceOnly, setOriginalEvidenceOnly] = useState(false);
 
   const stop = step > 0 && step < last ? stops[step - 1] : undefined;
   const change = stop && changes.find(({ id }) => id === stop.caseId)!;
@@ -87,6 +88,7 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
     setStep(next);
     setHighlighted('');
     setError('');
+    setOriginalEvidenceOnly(false);
     if (next > 0 && next < last) setView(stops[next - 1].view);
     focusTop('guide-step-title');
   }
@@ -104,7 +106,7 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!stop) return;
+    if (!stop || originalEvidenceOnly) return;
     const result = decide(records, stop.caseId, stop.reviewer, view, drafts[stop.caseId] ?? emptyDraft);
     if ('error' in result) {
       setError(result.error);
@@ -139,8 +141,8 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
               <li key={name} className={`pipeline-${tone}`}><strong>{name}</strong><span>{body}</span></li>
             ))}
           </ol>
-          <p className="guide-warning">A change can pass every test and still break the shop.</p>
-          <p>Step into the shoes of <strong>Priya</strong>, <strong>Marcus</strong>, and <strong>Dana</strong>. Each call is yours and nothing is graded. See what happens after each one.</p>
+          <p className="guide-warning">A change can pass every test and still hurt customers.</p>
+          <p>Customers also wait when a fix gets stuck in review. Step into the shoes of <strong>Priya</strong>, <strong>Marcus</strong>, and <strong>Dana</strong>. Each call is yours, and nothing is graded.</p>
           <div className="guide-next"><button type="button" className="button primary" onClick={() => goTo(1)}>Start with Priya</button></div>
         </section>
       )}
@@ -154,10 +156,24 @@ export function GuidedDemo({ onExplore }: { onExplore: () => void }) {
               <p><strong>{stop.scenario}.</strong> {stop.situation}</p>
             </div>
           </section>
+          {change.id === 105 && !record && (
+            <div className="panel guide-comparison">
+              <p aria-live="polite">{originalEvidenceOnly
+                ? 'Original evidence preview. Inspect the code and checks, then return to Brunch to submit your review.'
+                : 'See the same code and checks on their own, then compare what Brunch adds.'}</p>
+              <button type="button" className="button" aria-controls="review-evidence" onClick={() => {
+                setOriginalEvidenceOnly(!originalEvidenceOnly);
+                setHighlighted('');
+              }}>
+                {originalEvidenceOnly ? 'Return to Brunch review' : 'View original evidence'}
+              </button>
+            </div>
+          )}
           <Review change={change} record={record} view={view} onView={setView} draft={drafts[change.id] ?? emptyDraft}
             section="overview" onSection={() => {}} onEvidence={(target) => showEvidence(change.id, target)}
             onDraft={(next) => { setDrafts((previous) => ({ ...previous, [change.id]: next })); setError(''); }}
-            onSubmit={submit} error={error} closed={false} highlighted={highlighted} headingLevel="h2" showTabs={false} />
+            onSubmit={submit} error={error} closed={false} highlighted={highlighted} headingLevel="h2" showTabs={false}
+            originalEvidenceOnly={originalEvidenceOnly} />
           {record && (
             <section className="panel guide-outcome" aria-labelledby="guide-outcome-title">
               <h2 id="guide-outcome-title" tabIndex={-1}>What happened</h2>

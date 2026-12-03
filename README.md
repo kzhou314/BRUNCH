@@ -18,10 +18,12 @@ For visitors new to software engineering. A progress bar shows five steps; **Res
 1. **The problem.** What a coding agent and a pull request are, and why passing tests aren’t enough. Choose **Start with Priya**.
 2. **Priya reviews a discount test update** (#106, Guided view). Priya has a long queue and usually approves quickly when checks pass. Brunch flags the edited test. A flagged approval needs a citation, explanation and uncertainty. **What happened** shows the consequence and **Brunch’s part**. To see CT3 map 1, approve after citing the passing check. The debrief says your record met every requirement and the merged test now accepts the existing wrong price.
 3. **Marcus reviews an urgent checkout fix** (#103, opens in Compact view). Marcus usually sends AI-written changes back. Customers are blocked at checkout, and sending back a working fix leaves them blocked. Compact shows the same evidence with fewer explanations and keeps the same approval rules (CT3 map 2).
-4. **Dana reviews an order details page update** (#105, Guided view). Dana reviews code for a small online shop. The coding agent proposes a change to make the page load faster, and both checks pass. **View evidence** jumps to the removed ownership check. After the decision, the debrief shows the scripted result for the missing cross-customer check.
+4. **Dana reviews an order details page update** (#105, Guided view). Choose **View original evidence** to inspect the code and two passing checks on their own. Choose **Return to Brunch review** to see the permissions flag, then **View evidence** to jump to the removed ownership check. Make your decision. The debrief shows the scripted result for the missing cross-customer check.
 5. **What it shows.** Your three decisions beside the suggested reviews, the two argument-map conclusions, and Brunch’s limits. Choose **Restart demo** for the next group or **Explore all eight changes**.
 
 Guided demo decisions are separate from Explore; leaving or restarting the demo clears them.
+
+For a grader walkthrough, try approving Priya’s change before citing anything. The form stops the approval and asks for evidence. Cite **Discount total matches expectation**, enter “The check passed” as your reason, and enter “None” for uncertainty. Submit to see what a teammate can trace and how the edited test can still hide an existing bug. Send Marcus’s fix back to see the cost of delay, or approve it to restore checkout. For Dana, compare both views, cite a line or check, and submit your decision in Brunch. Follow your citation in the debrief back to its source.
 
 ### Explore Brunch: two-minute independent walkthrough
 

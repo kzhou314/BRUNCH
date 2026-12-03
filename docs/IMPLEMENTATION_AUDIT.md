@@ -75,3 +75,25 @@ The landing page offers **Guided demo** and **Explore Brunch**. `src/GuidedDemo.
 | `npm test` | PASS — 8/8, including 9,072 ordered paths, mixed-citation normalization, debrief lessons, and missing checks kept out of reviewer evidence |
 | `npm run test:browser` | PASS — guided demo (blocked flagged approval, restart clears a draft, compliant harmful approval lesson, Marcus opens in Compact, Dana evidence jump, missing check only after decision, takeaways, exit to a fresh Explore round), then two offline Explore rounds loaded from `file://` with zero page errors and zero HTTP(S) requests, including primer, compact check details, harmful compliant approval lesson, labeled missing check, limits panel, replay, and 390 px layout |
 | Visitor rehearsals (H12) | Not run. Record actual observations from team rehearsals. |
+
+## December 2 final-demo alignment check
+
+Based on merged `main` at `a53522a`, the November 13 CT3 alignment decision, and the November 24 presentation guidance. The assignment asks visitors to experience the mechanism and compare its impact with ordinary review. The original demo showed the decisions and consequences. Dana now has an optional preview of the original code and checks, followed by the same evidence in Brunch with the flag, source link, and approval form. The preview gives visitors a concrete comparison while keeping the change, checks, and draft fixed.
+
+| Commitment | Evidence in the demo |
+| --- | --- |
+| A named person authorizes each merge | The shared decision engine keeps every case open until an explicit approval. Rejections, information requests, and skipped cases stay open. |
+| Evidence makes flagged approvals traceable | Approve Priya after citing the passing check. The debrief shows the citation and reason alongside the existing pricing bug that the test now masks. |
+| Experienced reviewers can choose less guidance | Marcus starts in Compact. Both views show evidence and use the same approval rule. Sending an urgent fix back leaves checkout blocked. |
+| Feedback describes consequences after a decision | Dana sees two passing original checks in both views. The labeled result for the missing check appears after submission. Unreviewed cases withhold the planted findings. |
+
+### Verification
+
+| Exercise | Result |
+| --- | --- |
+| H1–H6 and H9–H10 | All eight unit tests passed, including 9,072 ordered paths. The browser suite completed the three guided cases and two Explore rounds, including linked citations and reset. |
+| H7–H8 | Offline Chrome verified both review views, identical original code and checks in Dana’s comparison, and draft preservation when returning. The preview has no submission controls and withholds the scripted result. |
+| H11 | Clean `npm ci --offline --no-audit --no-fund` with cached packages, Node 25.2.1, and npm 11.6.2. `npm run build` reproduced the bundled HTML byte for byte. `npm run test:browser` opened it directly in offline Chrome. The comparison was also checked by keyboard at 1440 px and 390 px. |
+| H12 | Three visitor rehearsals still need observed participants, including a novice. The automated walkthrough verifies behavior. |
+
+The comparison demonstrates how the interface changes what a reviewer sees and must record. The consequences are scripted. The team’s [run of show](FINAL_DEMO.md) includes questions for observing reviewer judgment and discussing what real deployment would require.
